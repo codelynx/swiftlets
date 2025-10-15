@@ -47,7 +47,7 @@
 ## Troubleshooting
 
 - **[Build Troubleshooting](BUILD-TROUBLESHOOTING.md)** - Solutions for common build issues
-- **[Complex Expressions](troubleshooting-complex-expressions.md)** - Handling Swift compiler limitations
+- **[Complex Expressions](design/tech-notes/swift-compiler-complexity.md)** - Handling Swift compiler limitations
 
 ## Documentation Management
 
