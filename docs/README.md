@@ -6,12 +6,12 @@
 
 ## Core Documentation
 
-- **[Project Structure](project-structure.md)** - Complete guide to the project layout and organization
-- **[Architecture](swiftlet-architecture.md)** - How Swiftlets works internally
+- **[Project Structure](design/architecture/project-organization.md)** - Complete guide to the project layout and organization
+- **[Architecture](design/architecture/swiftlet-executable-model.md)** - How Swiftlets works internally
 - **[Configuration](CONFIGURATION.md)** - Server configuration and environment variables
 - **[CLI Reference](CLI.md)** - Command-line interface documentation
 - **[Routing](ROUTING.md)** - How routing works in Swiftlets
-- **[Routing Internals](routing-internals.md)** - Technical details of the routing system
+- **[Routing Internals](design/architecture/routing-system.md)** - Technical details of the routing system
 - **[Static Files](STATIC-FILES.md)** - Static file serving capabilities and configuration
 - **[Site Management](SITE-MANAGEMENT.md)** - Managing Swiftlets sites
 
@@ -26,14 +26,14 @@
 ## Shared Components
 
 - **[Shared Components Guide](shared-components-guide.md)** - How to use the hierarchical shared components system
-- **[Shared Components Design](shared-components-design.md)** - Design documentation for shared components
-- **[Hierarchical Components](hierarchical-shared-components.md)** - Understanding the hierarchical component system
-- **[File-Based Components](file-based-shared-components.md)** - File-based discovery approach
+- **[Shared Components Design](design/features/shared-components-design.md)** - Design documentation for shared components
+- **[Hierarchical Components](design/features/shared-components-hierarchy.md)** - Understanding the hierarchical component system
+- **[File-Based Components](design/features/shared-components-file-based.md)** - File-based discovery approach
 
 ## Development Guides
 
 - **[HTML Elements Reference](html-elements-reference.md)** - Complete list of HTML elements and modifiers
-- **[Sites Organization](sites-organization.md)** - How to structure sites
+- **[Sites Organization](design/architecture/sites-directory-structure.md)** - How to structure sites
 - **[Resources & Storage](resources-programming-guide.md)** - SwiftletContext API for resources and storage (in development)
 - **[Resources Proposal](swiftlet-resources-proposal.md)** - Original resources & storage proposal
 
