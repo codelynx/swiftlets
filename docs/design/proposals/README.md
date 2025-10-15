@@ -1,0 +1,47 @@
+# Feature Proposals
+
+**Last Updated**: 2025-10-15
+
+Feature proposals and RFCs (Request for Comments) for future work on Swiftlets. These documents outline potential features, design alternatives, and gather community feedback.
+
+## Contents
+
+Documents will be moved here during Phase 2 of the reorganization:
+
+- **resources-storage-api.md** - Original proposal for SwiftletContext API (now implemented)
+
+## Planned Documents
+
+- **TEMPLATE.md** - RFC template for new proposals
+
+## Future Proposals
+
+The following features are candidates for formal proposals:
+
+- Session management system
+- Database integration patterns
+- Middleware system
+- Plugin architecture
+- Multi-language swiftlet support
+
+## Proposal Process
+
+1. Create a proposal document using the RFC template
+2. Submit for review and discussion
+3. Iterate based on feedback
+4. Once accepted, move to implementation
+5. After implementation, proposal remains as historical reference
+
+## Target Audience
+
+Project maintainers and contributors who want to propose new features or participate in design discussions.
+
+## Related Documentation
+
+- [Architecture](../architecture/) - System architecture
+- [Feature Designs](../features/) - Implemented features
+- [Project Plans](../../plans/) - Project management
+
+## For More Information
+
+See [main documentation](../../README.md) for overview.
