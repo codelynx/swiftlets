@@ -6,9 +6,7 @@ Feature proposals and RFCs (Request for Comments) for future work on Swiftlets. 
 
 ## Contents
 
-Documents will be moved here during Phase 2 of the reorganization:
-
-- **resources-storage-api.md** - Original proposal for SwiftletContext API (now implemented)
+- **[resources-storage-api.md](resources-storage-api.md)** - Original proposal for SwiftletContext API (now implemented - see [user guide](../../guides/advanced/resources-storage.md))
 
 ## Planned Documents
 

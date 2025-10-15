@@ -1,5 +1,32 @@
 # Swiftlets Documentation
 
+Welcome to the Swiftlets documentation! This documentation is organized into two main sections:
+
+- **[Design Documentation](design/)** - Architecture, feature designs, API design, technical notes, and proposals for contributors and maintainers
+- **[User Guides](guides/)** - Getting started, reference documentation, advanced topics, deployment, and troubleshooting for users
+
+## Quick Navigation
+
+**For Beginners:**
+- Start with [Workshops](workshops/) → [Getting Started Guide](guides/getting-started/alice-story.md)
+
+**For Users:**
+- [Reference Documentation](guides/reference/) - CLI, configuration, routing, HTML elements
+- [Deployment Guides](guides/deployment/) - Docker, EC2, production
+- [Troubleshooting](guides/troubleshooting/) - Common issues and solutions
+
+**For Contributors:**
+- [Architecture](design/architecture/) - System design and principles
+- [Feature Designs](design/features/) - Implementation details
+- [API Design](design/api/) - SwiftUI-style API documentation
+
+**For Maintainers:**
+- [Tech Notes](design/tech-notes/) - Deep technical knowledge
+- [Proposals](design/proposals/) - Feature RFCs
+- [Project Plans](plans/) - Planning documents
+
+---
+
 ## Getting Started
 
 - **[Alice's Story: Getting Started Guide](guides/getting-started/alice-story.md)** - A beginner-friendly narrative guide to building and deploying your first Swiftlets site

@@ -6,19 +6,17 @@ API design documents covering the SwiftUI-style API, property wrappers, builder 
 
 ## Contents
 
-Documents will be moved here during Phase 2 of the reorganization:
-
-- **swiftui-style-implementation.md** - Complete SwiftUI-style API implementation
-- **swiftui-style-reference.md** - API reference documentation
-- **swiftui-style-migration.md** - Migration from traditional to SwiftUI-style
-- **swiftui-style-summary.md** - Quick overview
-- **swiftui-style-review.md** - Final review and known issues
+- **[swiftui-style-implementation.md](swiftui-style-implementation.md)** - Complete SwiftUI-style API implementation guide and design
+- **[swiftui-style-reference.md](swiftui-style-reference.md)** - API reference for all protocols, property wrappers, and types
+- **[swiftui-style-migration.md](swiftui-style-migration.md)** - Migration guide from traditional to SwiftUI-style API
+- **[swiftui-style-summary.md](swiftui-style-summary.md)** - Quick overview and quick start
+- **[swiftui-style-review.md](swiftui-style-review.md)** - Final review, known issues, and future improvements
 
 ## Planned Documents
 
-- **html-dsl-design.md** - HTML DSL architecture
-- **property-wrappers-implementation.md** - How @Query, @Cookie, etc. work
-- **versioning-strategy.md** - API stability and versioning
+- **html-dsl-design.md** - HTML DSL architecture and result builder design
+- **property-wrappers-implementation.md** - How @Query, @Cookie, @JSONBody, etc. work internally
+- **versioning-strategy.md** - API stability and versioning policy
 
 ## Target Audience
 

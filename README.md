@@ -395,18 +395,23 @@ All build scripts work identically on macOS and Linux. See [Ubuntu Scripting Iss
 
 Visit the [showcase site](http://localhost:8080/docs) for interactive documentation, or explore these references:
 
-### Core Documentation
-- [**CLI Reference**](docs/CLI.md) - Complete CLI documentation
-- [**Routing Guide**](docs/ROUTING.md) - Advanced routing patterns
-- [**Configuration**](docs/CONFIGURATION.md) - Server configuration
-- [**Architecture**](docs/swiftlet-architecture.md) - How Swiftlets works
+### User Guides
+- [**Getting Started**](docs/guides/getting-started/alice-story.md) - Alice's story tutorial
+- [**CLI Reference**](docs/guides/reference/cli.md) - Complete CLI documentation
+- [**Routing Guide**](docs/guides/reference/routing.md) - Advanced routing patterns
+- [**Configuration**](docs/guides/reference/configuration.md) - Server configuration
+- [**HTML DSL Reference**](docs/guides/reference/html-elements.md) - All HTML components
+- [**Deployment**](docs/guides/deployment/) - AWS EC2, Docker, production deployment
+- [**Troubleshooting**](docs/guides/troubleshooting/build-errors.md) - Build errors and solutions
 
-### SwiftUI-Style API (NEW!)
-- [**SwiftUI API Implementation**](docs/SWIFTUI-API-IMPLEMENTATION.md) - Complete guide with examples
-- [**SwiftUI API Reference**](docs/SWIFTUI-API-REFERENCE.md) - All property wrappers and protocols
+### Design Documentation
+- [**Architecture**](docs/design/architecture/swiftlet-executable-model.md) - How Swiftlets works
+- [**SwiftUI-Style API**](docs/design/api/swiftui-style-implementation.md) - Complete guide with examples
+- [**API Reference**](docs/design/api/swiftui-style-reference.md) - All property wrappers and protocols
+- [**Feature Designs**](docs/design/features/) - Shared components, static binaries
+- [**Tech Notes**](docs/design/tech-notes/) - Docker, EC2, static linking, Swift compiler
 
-### HTML DSL
-- [**HTML DSL Reference**](docs/html-elements-reference.md) - All HTML components
+### Project Plans
 - [**SDK Distribution**](docs/sdk-distribution-plan.md) - Future SDK packaging plans
 
 ## 🧪 Examples & Showcase
@@ -600,9 +605,9 @@ sudo systemctl restart swiftlets
 ```
 
 For detailed deployment documentation, see:
-- [AWS EC2 Deployment Guide](docs/aws-ec2-deployment.md)
-- [Production Deployment Guide](docs/PRODUCTION-DEPLOYMENT.md)
-- [Static Binary Deployment](docs/deployment-static-binaries.md) - Deploy without Swift runtime
+- [AWS EC2 Deployment Guide](docs/guides/deployment/aws-ec2.md)
+- [Production Deployment Guide](docs/guides/deployment/production.md)
+- [Static Binary Deployment](docs/design/tech-notes/static-binary-deployment.md) - Deploy without Swift runtime
 
 ### Docker Deployment (Alternative)
 
@@ -634,7 +639,7 @@ docker rm extract
 
 The extracted binaries are fully static and can run on any Linux ARM64 system without Swift installed. This approach, inspired by Vapor's `--static-swift-stdlib` flag, simplifies deployment significantly.
 
-See [Static Binary Deployment Guide](docs/deployment-static-binaries.md) for details.
+See [Static Binary Deployment Guide](docs/design/tech-notes/static-binary-deployment.md) for details.
 
 ## 🔧 Troubleshooting
 

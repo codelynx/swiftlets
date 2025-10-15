@@ -6,17 +6,15 @@ Feature-specific design documents explaining implementation details, design deci
 
 ## Contents
 
-Documents will be moved here during Phase 2 of the reorganization:
-
-- **shared-components-design.md** - Hierarchical shared components system
-- **shared-components-hierarchy.md** - How component discovery works
-- **shared-components-file-based.md** - File-based approach details
-- **static-binary-build.md** - Static linking implementation and results
+- **[shared-components-design.md](shared-components-design.md)** - Hierarchical shared components system design and rationale
+- **[shared-components-hierarchy.md](shared-components-hierarchy.md)** - How component discovery works up the directory tree
+- **[shared-components-file-based.md](shared-components-file-based.md)** - File-based approach details and implementation
+- **[static-binary-build.md](static-binary-build.md)** - Static linking POC implementation and results
 
 ## Planned Documents
 
-- **hot-reload-mechanism.md** - How hot reload works
-- **webbin-routing.md** - .webbin file format and resolution
+- **hot-reload-mechanism.md** - How hot reload works without restarting the server
+- **webbin-routing.md** - .webbin file format and route resolution
 
 ## Target Audience
 

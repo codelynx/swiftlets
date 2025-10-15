@@ -6,17 +6,15 @@ Core system architecture and overall design philosophy for Swiftlets. These docu
 
 ## Contents
 
-Documents will be moved here during Phase 2 of the reorganization:
-
-- **swiftlet-executable-model.md** - Core architecture: process-per-route model
-- **routing-system.md** - How routing resolution works internally
-- **project-organization.md** - Overall project layout rationale
-- **sites-directory-structure.md** - Site organization principles
+- **[swiftlet-executable-model.md](swiftlet-executable-model.md)** - Core architecture: process-per-route model, communication protocol, and trade-offs
+- **[routing-system.md](routing-system.md)** - How routing resolution works internally
+- **[project-organization.md](project-organization.md)** - Overall project layout rationale and directory structure
+- **[sites-directory-structure.md](sites-directory-structure.md)** - Site organization principles and conventions
 
 ## Planned Documents
 
-- **design-principles.md** - Core design principles
-- **comparison-with-alternatives.md** - Why not PHP/Node/Rails?
+- **design-principles.md** - Core design principles and philosophy
+- **comparison-with-alternatives.md** - Why not PHP/Node/Rails/Lambda?
 - **visual-overview.md** - Visual diagram of system architecture
 
 ## Target Audience
