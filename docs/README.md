@@ -2,18 +2,18 @@
 
 ## Getting Started
 
-- **[Alice's Story: Getting Started Guide](alice-story-getting-started.md)** - A beginner-friendly narrative guide to building and deploying your first Swiftlets site
+- **[Alice's Story: Getting Started Guide](guides/getting-started/alice-story.md)** - A beginner-friendly narrative guide to building and deploying your first Swiftlets site
 
 ## Core Documentation
 
 - **[Project Structure](design/architecture/project-organization.md)** - Complete guide to the project layout and organization
 - **[Architecture](design/architecture/swiftlet-executable-model.md)** - How Swiftlets works internally
-- **[Configuration](CONFIGURATION.md)** - Server configuration and environment variables
-- **[CLI Reference](CLI.md)** - Command-line interface documentation
-- **[Routing](ROUTING.md)** - How routing works in Swiftlets
+- **[Configuration](guides/reference/configuration.md)** - Server configuration and environment variables
+- **[CLI Reference](guides/reference/cli.md)** - Command-line interface documentation
+- **[Routing](guides/reference/routing.md)** - How routing works in Swiftlets
 - **[Routing Internals](design/architecture/routing-system.md)** - Technical details of the routing system
-- **[Static Files](STATIC-FILES.md)** - Static file serving capabilities and configuration
-- **[Site Management](SITE-MANAGEMENT.md)** - Managing Swiftlets sites
+- **[Static Files](guides/reference/static-files.md)** - Static file serving capabilities and configuration
+- **[Site Management](guides/reference/site-management.md)** - Managing Swiftlets sites
 
 ## SwiftUI-Style API
 
@@ -25,28 +25,29 @@
 
 ## Shared Components
 
-- **[Shared Components Guide](shared-components-guide.md)** - How to use the hierarchical shared components system
+- **[Shared Components Guide](guides/advanced/shared-components.md)** - How to use the hierarchical shared components system
 - **[Shared Components Design](design/features/shared-components-design.md)** - Design documentation for shared components
 - **[Hierarchical Components](design/features/shared-components-hierarchy.md)** - Understanding the hierarchical component system
 - **[File-Based Components](design/features/shared-components-file-based.md)** - File-based discovery approach
 
 ## Development Guides
 
-- **[HTML Elements Reference](html-elements-reference.md)** - Complete list of HTML elements and modifiers
+- **[HTML Elements Reference](guides/reference/html-elements.md)** - Complete list of HTML elements and modifiers
 - **[Sites Organization](design/architecture/sites-directory-structure.md)** - How to structure sites
-- **[Resources & Storage](resources-programming-guide.md)** - SwiftletContext API for resources and storage (in development)
+- **[Resources & Storage](guides/advanced/resources-storage.md)** - SwiftletContext API for resources and storage (in development)
 - **[Resources Proposal](swiftlet-resources-proposal.md)** - Original resources & storage proposal
 
 ## Deployment
 
-- **[Deployment Overview](deployment-overview.md)** - Comprehensive guide to all deployment options
-- **[Docker Container Deployment](container-deployment.md)** - Production deployment with Docker
-- **[AWS EC2 Deployment](aws-ec2-deployment.md)** - Traditional server deployment on EC2
+- **[Deployment Overview](guides/deployment/README.md)** - Comprehensive guide to all deployment options
+- **[Docker Container Deployment](guides/deployment/docker.md)** - Production deployment with Docker
+- **[AWS EC2 Deployment](guides/deployment/aws-ec2.md)** - Traditional server deployment on EC2
+- **[Production Deployment](guides/deployment/production.md)** - Production deployment checklist
 - **[Deployment Scripts](../deploy/README.md)** - Ready-to-use deployment scripts
 
 ## Troubleshooting
 
-- **[Build Troubleshooting](BUILD-TROUBLESHOOTING.md)** - Solutions for common build issues
+- **[Build Troubleshooting](guides/troubleshooting/build-errors.md)** - Solutions for common build issues
 - **[Complex Expressions](design/tech-notes/swift-compiler-complexity.md)** - Handling Swift compiler limitations
 
 ## Documentation Management
