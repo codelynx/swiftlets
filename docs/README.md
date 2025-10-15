@@ -35,7 +35,7 @@
 - **[HTML Elements Reference](guides/reference/html-elements.md)** - Complete list of HTML elements and modifiers
 - **[Sites Organization](design/architecture/sites-directory-structure.md)** - How to structure sites
 - **[Resources & Storage](guides/advanced/resources-storage.md)** - SwiftletContext API for resources and storage (in development)
-- **[Resources Proposal](swiftlet-resources-proposal.md)** - Original resources & storage proposal
+- **[Resources Proposal](design/proposals/resources-storage-api.md)** - Original resources & storage proposal
 
 ## Deployment
 
