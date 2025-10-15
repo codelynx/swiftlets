@@ -295,5 +295,5 @@ Link(href: "/example", "Link text")
 
 ## Related Documentation
 
-- [HTML DSL Reference](/docs/html-elements-reference.md)
-- [SwiftUI-style Patterns in Swiftlets](/docs/html-builder-implementation-plan.md)
+- [HTML DSL Reference](/docs/guides/reference/html-elements.md)
+- [SwiftUI-Style API Implementation](/docs/design/api/swiftui-style-implementation.md)

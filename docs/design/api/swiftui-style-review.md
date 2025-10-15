@@ -149,7 +149,7 @@ Div { ... }
 - `TODO.md` - Updated with completed tasks
 - `CLAUDE.md` - Added API documentation
 - `docs/README.md` - Added links to new docs
-- `docs/swiftlet-architecture.md` - Updated with new patterns
+- `docs/design/architecture/swiftlet-executable-model.md` - Updated with new patterns
 
 ## Recommendations for Future Work
 
