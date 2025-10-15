@@ -17,11 +17,11 @@
 
 ## SwiftUI-Style API
 
-- **[SwiftUI API Implementation](SWIFTUI-API-IMPLEMENTATION.md)** - Complete guide to the SwiftUI-inspired API with property wrappers
-- **[SwiftUI API Reference](SWIFTUI-API-REFERENCE.md)** - API reference for all protocols, property wrappers, and types
-- **[SwiftUI API Migration Guide](SWIFTUI-API-MIGRATION-GUIDE.md)** - How to migrate from traditional to SwiftUI-style API
-- **[SwiftUI API Summary](SWIFTUI-API-SUMMARY.md)** - Quick overview of the new API
-- **[Final Review](SWIFTUI-API-FINAL-REVIEW.md)** - Comprehensive review of implementation and known issues
+- **[SwiftUI API Implementation](design/api/swiftui-style-implementation.md)** - Complete guide to the SwiftUI-inspired API with property wrappers
+- **[SwiftUI API Reference](design/api/swiftui-style-reference.md)** - API reference for all protocols, property wrappers, and types
+- **[SwiftUI API Migration Guide](design/api/swiftui-style-migration.md)** - How to migrate from traditional to SwiftUI-style API
+- **[SwiftUI API Summary](design/api/swiftui-style-summary.md)** - Quick overview of the new API
+- **[Final Review](design/api/swiftui-style-review.md)** - Comprehensive review of implementation and known issues
 
 ## Shared Components
 
