@@ -229,6 +229,6 @@ If you encounter issues not covered here:
 
 ## Related Documentation
 
-- [Troubleshooting Complex Expressions](troubleshooting-complex-expressions.md)
-- [SwiftUI API Migration Guide](SWIFTUI-API-MIGRATION-GUIDE.md)
-- [Architecture Overview](swiftlet-architecture.md)
+- [Troubleshooting Complex Expressions](../../design/tech-notes/swift-compiler-complexity.md)
+- [SwiftUI API Migration Guide](../../design/api/swiftui-style-migration.md)
+- [Architecture Overview](../../design/architecture/swiftlet-executable-model.md)

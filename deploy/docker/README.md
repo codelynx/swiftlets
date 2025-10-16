@@ -74,7 +74,7 @@ Proof-of-concept and experimental configurations have been moved to the `experim
 ### Build Failures
 - Check for "expression too complex" errors
 - Break down complex HTML into smaller functions
-- See `/docs/troubleshooting-complex-expressions.md`
+- See `/docs/design/tech-notes/swift-compiler-complexity.md`
 
 ### Runtime Issues
 - Alpine containers may have glibc compatibility issues

@@ -521,7 +521,7 @@ SwiftletsはMITライセンスの下でリリースされています。詳細�
 
 さらに詳しい情報：
 - ウェブガイド: `http://localhost:8080/docs/troubleshooting`（サイト起動後）
-- ドキュメント: [複雑な式のトラブルシューティング](docs/troubleshooting-complex-expressions.md)
+- ドキュメント: [複雑な式のトラブルシューティング](docs/design/tech-notes/swift-compiler-complexity.md)
 
 ## 🙏 謝辞
 
