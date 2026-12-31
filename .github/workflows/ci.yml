@@ -1,0 +1,45 @@
+name: Swiftlets CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          swift --version
+          clang --version
+
+      - name: Build server and package
+        id: build
+        run: swift build
+
+      - name: XCTest
+        run: swift test
+
+      - name: HTTP regression suite
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./tools/test-server.sh
+
+      - name: Server limits and cleanup suite
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./tools/test-server-limits.sh
