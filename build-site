@@ -467,9 +467,9 @@ build_site() {
     # Build each file
     for file in "${swift_files[@]}"; do
         if build_swift_file "$file"; then
-            ((built++))
+            ((++built))
         else
-            ((failed++))
+            ((++failed))
         fi
     done
     
