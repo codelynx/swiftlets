@@ -85,6 +85,15 @@ final class RequestHandlingTests: XCTestCase {
         }
     }
 
+    func testRoutePathDecodesOnlyWhenContextIsAbsent() {
+        let url = "/a%20b/%2520?name=Ben"
+        let request = Request(method: "GET", url: url)
+        XCTAssertEqual(DefaultSwiftletContext(request: request).routePath, "/a b/%20")
+        let metadata = SwiftletContextData(routePath: "/a b/%20", resourcePaths: [], storagePath: ".")
+        let routed = Request(method: "GET", url: url, context: metadata)
+        XCTAssertEqual(DefaultSwiftletContext(request: routed).routePath, "/a b/%20")
+    }
+
     func testServerContextSurvivesDecodingAndResolvesNearestResource() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let child = root.appendingPathComponent("child")

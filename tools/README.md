@@ -4,6 +4,22 @@ This directory contains utility scripts for Swiftlets development and distributi
 
 ## Active Tools
 
+### `test-server.sh`
+
+Run the HTTP regression suite locally after building the debug server.
+
+```sh
+swift build
+./tools/test-server.sh
+```
+
+The script uses Bash, curl, Clang and the Swift toolchain. It compiles a temporary site,
+starts a server on loopback and removes the site on exit. It checks static and
+dynamic file boundaries, nested routes, JSON, resource inheritance, cookies,
+a 256 KiB form and a child that fills stderr before reading stdin. It also
+checks failed-child diagnostics, concurrent early exits and child SIGPIPE behavior.
+Run it separately from `swift test` on both macOS and Linux before release.
+
 ### `check-ubuntu-prerequisites.sh`
 Checks if Ubuntu ARM64 system has all required prerequisites for Swift development.
 - Verifies OS version and architecture

@@ -42,10 +42,6 @@ struct ServerConfig {
         "\(siteRoot)/web"
     }
     
-    var binRoot: String {
-        "\(siteRoot)/bin"
-    }
-    
     static func resolve(siteRoot: String, cliHost: String?, cliPort: Int?, debug: Bool) -> ServerConfig {
         // Host: CLI argument > environment variable > default
         let host = cliHost 
@@ -88,7 +84,8 @@ func log(_ level: LogLevel, _ message: String) {
         prefix = "[ERROR]"
     }
     
-    print("\(timestamp) \(prefix) \(message)")
+    let line = "\(timestamp) \(prefix) \(message)\n"
+    try? FileHandle.standardOutput.write(contentsOf: Data(line.utf8))
 }
 
 // Simple HTTP handler that executes swiftlets
@@ -123,119 +120,41 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
         case .end:
             guard let head = requestHead else { return }
             
-            // Extract path without query string
-            let path = head.uri.split(separator: "?").first.map(String.init) ?? "/"
-            
-            // Handle webbin routing
+            guard let path = SitePath(head.uri) else {
+                let rawPath = head.uri.prefix { $0 != "?" }
+                log(.debug, "Rejected request path: \(String(reflecting: String(rawPath)))")
+                sendErrorResponse(context: context, status: .notFound, message: "Not Found")
+                return
+            }
             handleWebbinRequest(path: path, request: head, body: accumulatedData, context: context)
         }
     }
-    
-    private func handleWebbinRequest(path: String, request: HTTPRequestHead, body: Data, context: ChannelHandlerContext) {
-        // Normalize path: remove leading slash, handle empty path as index
-        let cleanPath: String
-        if path == "/" || path.isEmpty {
-            cleanPath = "index"
-        } else {
-            cleanPath = path.hasPrefix("/") ? String(path.dropFirst()) : path
-        }
-        
-        log(.debug, "Handling request for path: \(path) → \(cleanPath)")
-        
-        // 1. Check for static file in web root directory first
-        let staticPath = "\(config.webRoot)/\(cleanPath)"
-        let fileManager = FileManager.default
-        
+
+    private func handleWebbinRequest(
+        path: SitePath, request: HTTPRequestHead, body: Data, context: ChannelHandlerContext
+    ) {
+        let files = FileManager.default
+        let candidates = path.candidates
         var isDirectory: ObjCBool = false
-        if fileManager.fileExists(atPath: staticPath, isDirectory: &isDirectory) && !isDirectory.boolValue {
-            log(.debug, "Serving static file: \(staticPath)")
-            serveStaticFile(path: staticPath, context: context)
+        if let relative = candidates.first, (!path.trailingSlash || path.components.isEmpty),
+           let file = config.sitePath("web/" + relative),
+           files.fileExists(atPath: file, isDirectory: &isDirectory), !isDirectory.boolValue {
+            serveStaticFile(path: file, context: context)
             return
         }
-        
-        // 2. Look for .webbin file for dynamic route
-        let webbinPath = "\(config.webRoot)/\(cleanPath).webbin"
-        if fileManager.fileExists(atPath: webbinPath) {
-            log(.debug, "Found webbin file: \(webbinPath)")
-            
-            guard let executablePath = readWebbinFile(webbinPath) else {
-                log(.error, "Failed to read webbin file: \(webbinPath)")
-                sendErrorResponse(context: context, status: .internalServerError, message: "Invalid webbin file")
-                return
-            }
-            
-            // Execute the dynamic route
-            executeSwiftlet(executablePath: executablePath, originalPath: path, request: request, body: body, context: context)
+
+        // The marker and executable share the same validated relative path.
+        for candidate in candidates {
+            guard let marker = config.sitePath("web/" + candidate + ".webbin"),
+                  files.fileExists(atPath: marker, isDirectory: &isDirectory), !isDirectory.boolValue,
+                  let executable = config.sitePath("bin/" + candidate) else { continue }
+            executeSwiftlet(executablePath: executable, path: path, request: request, body: body, context: context)
             return
         }
-        
-        // 2b. If path ends with / or no .webbin found, try index
-        if path.hasSuffix("/") || (!fileManager.fileExists(atPath: webbinPath)) {
-            let indexPath = cleanPath.hasSuffix("/") ? "\(cleanPath)index" : "\(cleanPath)/index"
-            let indexWebbinPath = "\(config.webRoot)/\(indexPath).webbin"
-            
-            if fileManager.fileExists(atPath: indexWebbinPath) {
-                log(.debug, "Found index webbin file: \(indexWebbinPath)")
-                
-                guard let executablePath = readWebbinFile(indexWebbinPath) else {
-                    log(.error, "Failed to read webbin file: \(indexWebbinPath)")
-                    sendErrorResponse(context: context, status: .internalServerError, message: "Invalid webbin file")
-                    return
-                }
-                
-                // Execute the dynamic route
-                executeSwiftlet(executablePath: executablePath, originalPath: path, request: request, body: body, context: context)
-                return
-            }
-        }
-        
-        // 3. TODO: Check for pattern-based routes (e.g., [slug])
-        // For now, just return 404
-        log(.warning, "No route found for path: \(path)")
+        log(.warning, "No route found: \(String(reflecting: path.route))")
         sendErrorResponse(context: context, status: .notFound, message: "Not Found")
     }
-    
-    private func readWebbinFile(_ webbinPath: String) -> String? {
-        // Read MD5 hash from webbin file (for future use)
-        guard let md5Hash = try? String(contentsOfFile: webbinPath, encoding: .utf8) else {
-            return nil
-        }
-        let hash = md5Hash.trimmingCharacters(in: .whitespacesAndNewlines)
-        log(.debug, "Webbin file contains MD5: \(hash)")
-        
-        // Derive executable path from webbin path
-        // SECURITY: Executables are in bin/ directory OUTSIDE web root
-        // sites/swiftlets-site/web/hello.webbin -> sites/swiftlets-site/bin/hello
-        // sites/swiftlets-site/web/showcase/index.webbin -> sites/swiftlets-site/bin/showcase/index
-        
-        let webbinURL = URL(fileURLWithPath: webbinPath)
-        let filename = webbinURL.lastPathComponent.replacingOccurrences(of: ".webbin", with: "")
-        
-        // Get relative path from web root
-        let webRootURL = URL(fileURLWithPath: config.webRoot)
-        let webbinDirURL = webbinURL.deletingLastPathComponent()
-        let relativePath: String
-        if webbinDirURL.path == webRootURL.path {
-            relativePath = ""
-        } else {
-            // Remove web root path and any leading slashes
-            relativePath = webbinDirURL.path
-                .replacingOccurrences(of: webRootURL.path + "/", with: "")
-                .replacingOccurrences(of: webRootURL.path, with: "")
-                .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        }
-        
-        let executablePath: String
-        if relativePath.isEmpty {
-            executablePath = "\(config.siteRoot)/bin/\(filename)"
-        } else {
-            executablePath = "\(config.siteRoot)/bin/\(relativePath)/\(filename)"
-        }
-        
-        log(.debug, "Derived executable path: \(executablePath)")
-        return executablePath
-    }
-    
+
     private func serveStaticFile(path: String, context: ChannelHandlerContext) {
         guard let data = FileManager.default.contents(atPath: path) else {
             sendErrorResponse(context: context, status: .notFound, message: "File not found")
@@ -277,7 +196,7 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
         }
     }
     
-    private func executeSwiftlet(executablePath: String, originalPath: String, request: HTTPRequestHead, body: Data, context: ChannelHandlerContext) {
+    private func executeSwiftlet(executablePath: String, path: SitePath, request: HTTPRequestHead, body: Data, context: ChannelHandlerContext) {
         // Check if executable exists
         let fileManager = FileManager.default
         guard fileManager.fileExists(atPath: executablePath) && fileManager.isExecutableFile(atPath: executablePath) else {
@@ -288,19 +207,26 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
         
         log(.debug, "Executing swiftlet: \(executablePath)")
         
-        // Build context information
-        let routePath = originalPath.replacingOccurrences(of: ".webbin", with: "")
-        let contextData = buildSwiftletContext(routePath: routePath)
-        
-        // Create var directory
-        let varPath = "\(config.siteRoot)/var\(routePath)"
+        let resources: [String]
         do {
-            try fileManager.createDirectory(atPath: varPath, withIntermediateDirectories: true, attributes: nil)
-            log(.debug, "Created/verified var directory: \(varPath)")
+            resources = try resourcePaths(for: path)
         } catch {
-            log(.error, "Failed to create var directory: \(error)")
+            log(.error, "Resource directory unavailable: \(error)")
+            sendErrorResponse(context: context, status: .internalServerError, message: "Resources unavailable")
+            return
         }
-        
+
+        guard let varPath = config.sitePath("var" + path.route, allowMissing: true) else {
+            sendErrorResponse(context: context, status: .notFound, message: "Not Found")
+            return
+        }
+        do {
+            try fileManager.createDirectory(atPath: varPath, withIntermediateDirectories: true)
+        } catch {
+            sendErrorResponse(context: context, status: .internalServerError, message: "Storage unavailable")
+            return
+        }
+
         // Prepare environment variables
         var environment = ProcessInfo.processInfo.environment
         environment["REQUEST_METHOD"] = request.method.rawValue
@@ -323,24 +249,15 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
         process.environment = environment
         process.currentDirectoryURL = URL(fileURLWithPath: varPath)
         
-        // Setup pipes
-        let outputPipe = Pipe()
-        let errorPipe = Pipe()
-        let inputPipe = Pipe()
-        
-        process.standardOutput = outputPipe
-        process.standardError = errorPipe
-        process.standardInput = inputPipe
-        
         // Create Request JSON with context
         var requestDict: [String: Any] = [
             "method": request.method.rawValue,
             "url": request.uri,
             "headers": headers,
             "context": [
-                "routePath": contextData.routePath,
-                "resourcePaths": contextData.resourcePaths,
-                "storagePath": contextData.storagePath
+                "routePath": path.route,
+                "resourcePaths": resources,
+                "storagePath": "."
             ]
         ]
         
@@ -350,42 +267,30 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
             requestDict["body"] = NSNull()
         }
         
-        // Write request JSON to stdin
-        if let requestData = try? JSONSerialization.data(withJSONObject: requestDict),
-           let requestJSON = String(data: requestData, encoding: .utf8) {
-            log(.debug, "Sending request JSON: \(requestJSON)")
-            inputPipe.fileHandleForWriting.write(requestJSON.data(using: .utf8)!)
-        }
-        inputPipe.fileHandleForWriting.closeFile()
-        
-        // Run process
         do {
-            try process.run()
-            process.waitUntilExit()
-            
-            // Read output
-            let outputData = outputPipe.fileHandleForReading.readDataToEndOfFile()
-            let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
-            
-            if !errorData.isEmpty {
-                let errorString = String(data: errorData, encoding: .utf8) ?? "Unknown error"
-                log(.error, "Swiftlet stderr: \(errorString)")
+            let data = try JSONSerialization.data(withJSONObject: requestDict)
+            let boundContext = NIOLoopBound(context, eventLoop: context.eventLoop)
+            try RouteProcess.run(process, request: data, on: context.eventLoop).whenComplete { result in
+                let context = boundContext.value
+                guard context.channel.isActive else { return }
+                switch result {
+                case .success(let bytes):
+                    if let output = String(data: bytes, encoding: .utf8) {
+                        self.parseAndSendResponse(output: output, context: context)
+                    } else {
+                        self.sendErrorResponse(context: context, status: .internalServerError, message: "Invalid swiftlet output")
+                    }
+                case .failure(let error):
+                    log(.error, "Swiftlet failed: \(error)")
+                    self.sendErrorResponse(context: context, status: .internalServerError, message: "Swiftlet failed")
+                }
             }
-            
-            // Parse swiftlet output
-            if let output = String(data: outputData, encoding: .utf8) {
-                log(.debug, "Swiftlet output: \(output.prefix(200))...")
-                parseAndSendResponse(output: output, context: context)
-            } else {
-                sendErrorResponse(context: context, status: .internalServerError, message: "Invalid swiftlet output")
-            }
-            
         } catch {
             log(.error, "Failed to execute swiftlet: \(error)")
             sendErrorResponse(context: context, status: .internalServerError, message: "Failed to execute swiftlet")
         }
     }
-    
+
     private func parseAndSendResponse(output: String, context: ChannelHandlerContext) {
         var status = HTTPResponseStatus.ok
         var headers = HTTPHeaders()
@@ -473,34 +378,22 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
         context.writeAndFlush(wrapOutboundOut(.end(nil)), promise: nil)
     }
     
-    private func buildSwiftletContext(routePath: String) -> (routePath: String, resourcePaths: [String], storagePath: String) {
-        // Build resource paths with hierarchical lookup
-        var resourcePaths: [String] = []
-        
-        // Start with the most specific path
-        let components = routePath.split(separator: "/").map(String.init)
-        
-        // Add paths from most specific to least specific
-        // For /blog/tutorial, we want:
-        // 1. src/blog/tutorial/.res/
-        // 2. src/blog/.res/
-        // 3. src/.res/
-        
-        for i in (0...components.count).reversed() {
-            let path = components.prefix(i).joined(separator: "/")
-            let resPath = "\(config.siteRoot)/src\(path.isEmpty ? "" : "/")\(path)/.res/"
-            resourcePaths.append(resPath)
+    private func resourcePaths(for path: SitePath) throws -> [String] {
+        var paths: [String] = []
+        for count in (0...path.components.count).reversed() {
+            let relative = (["src"] + path.components.prefix(count) + [".res"]).joined(separator: "/")
+            do {
+                let directory = try config.checkedSitePath(relative, directory: true)
+                paths.append(directory + "/")
+            } catch SitePathError.missing {
+                continue
+            }
         }
-        
-        // Storage path is relative (working directory will be changed)
-        let storagePath = "."
-        
-        return (routePath: routePath, resourcePaths: resourcePaths, storagePath: storagePath)
+        return paths
     }
 }
 
 // Main command
-@main
 struct SwiftletsServer: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "swiftlets-server",
@@ -521,6 +414,9 @@ struct SwiftletsServer: ParsableCommand {
     var debug: Bool = false
     
     func run() throws {
+        // A route may exit before reading all of stdin. Report EPIPE to the writer.
+        signal(SIGPIPE, SIG_IGN)
+
         // Enable debug logging if requested
         globalDebugEnabled = debug
         
@@ -580,3 +476,5 @@ struct SwiftletsServer: ParsableCommand {
         try channel.closeFuture.wait()
     }
 }
+
+SwiftletsServer.main()

@@ -22,7 +22,7 @@ The [audit](../../project-audit-2026-12-31.md) records the original observations
 | `name=Ben+Lee&empty=&x=1&x=2` | The name is “Ben Lee”, empty is an empty string, and x is “2”. A bare key also yields an empty string. Only a missing field uses its configured default. |
 | `Cookie: id=a==; theme=dark; empty=` | Cookie values retain embedded equals signs and empty strings. |
 | Request with server context | Use its route path and search resources in the supplied order, from the nearest directory to the site root. |
-| Legacy request without context | Derive the route from the URL’s percent-encoded path. Keep the original URL available to `@Query`. No resource directories are inferred. |
+| Legacy request without context | Derive the route from the URL’s decoded path, excluding the query. Server-supplied route paths are already decoded and must not be decoded again. Keep the original URL available to `@Query`. No resource directories are inferred. |
 
 Both body wrappers remain POST-only. A missing or mismatched media type selects the configured default. An empty HTTP JSON POST now returns the configured `@JSONBody` default. It previously returned nil. The server represents zero bytes as a null body in the request envelope. A present but malformed JSON payload still yields nil, even with a default configured.
 
