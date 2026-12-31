@@ -9,6 +9,7 @@ final class ServerLimits: @unchecked Sendable {
     static let diagnosticBytes = 16 * 1024
     static let uploadTimeout = TimeAmount.seconds(15)
     static let drainTimeout = TimeAmount.seconds(1)
+    static let outputDrainTimeout = TimeAmount.seconds(1)
     static let terminationGrace = TimeAmount.seconds(1)
 
     let maxChildren: Int
@@ -30,7 +31,7 @@ final class ServerLimits: @unchecked Sendable {
         }
 
         maxChildren = try positive("MAX_CHILDREN", default: 32)
-        maxBodyBytes = try positive("MAX_BODY_BYTES", default: 1024 * 1024)
+        maxBodyBytes = try positive("MAX_BODY_BYTES", default: 1024 * 1024, maximum: Self.aggregateBodyBytes)
         let milliseconds = try positive("ROUTE_TIMEOUT_MS", default: 30_000, maximum: Int.max / 1_000_000)
         routeTimeout = .milliseconds(Int64(milliseconds))
     }

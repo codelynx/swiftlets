@@ -74,13 +74,23 @@ final class RouteProcess: @unchecked Sendable {
 
         var offset = 0
         var chunk = [UInt8](repeating: 0, count: ServerLimits.diagnosticBytes)
+        var drainDeadline: NIODeadline?
         while true {
-            let remaining = (deadline - .now()).nanoseconds
-            guard remaining > 0 else { throw Failure.timeout }
-            if !process.isRunning {
+            let now = NIODeadline.now()
+            guard now < deadline else { throw Failure.timeout }
+            if drainDeadline == nil && !process.isRunning {
                 slot = nil
-                if pipes[1].fd == -1 && pipes[2].fd == -1 { break }
+                // Descendants may keep either output open. Never extend this window on progress.
+                drainDeadline = now + ServerLimits.outputDrainTimeout
+                if pipes[0].fd != -1 {
+                    try handles[0].close()
+                    pipes[0].fd = -1
+                }
             }
+            if let drainDeadline {
+                if now >= drainDeadline || (pipes[1].fd == -1 && pipes[2].fd == -1) { break }
+            }
+            let remaining = (min(drainDeadline ?? deadline, deadline) - now).nanoseconds
             // Recheck exit even if a descendant holds a pipe open. Each ready stream
             // gets at most one chunk per turn so continuous stderr cannot starve stdin.
             let wait = pipes.allSatisfy { $0.fd == -1 } ? 1 : 50

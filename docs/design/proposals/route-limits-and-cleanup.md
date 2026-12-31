@@ -28,13 +28,14 @@ Limits are inclusive. Configure only the first three settings through the server
 | Buffered body bytes across all channels | 16 MiB | 503 with `Retry-After: 1` |
 | Body receipt from request head | 15 seconds | 408 |
 | Rejected upload drain | 1 second | Close connection |
+| Output drain after route exit | 1 second | Close remaining pipes and use collected output |
 | Raw stdout before response decoding | 4 MiB | 502 and terminate the route group |
 | Diagnostic tail | 16 KiB | Keep draining stderr and mark truncation |
 | Termination grace | 1 second | Force termination of surviving group members |
 
 ## Admission and HTTP responses
 
-Use a shared counter across all event loops. Inspect Content-Length for early rejection only. Reserve actual body bytes as they arrive, including chunked data, before appending. Empty declarations consume no budget. Release the reservation on rejection, upload disconnect, timeout or handoff once the buffer is discarded. The aggregate limit applies even if the configured per-request limit is larger. Base64 copies, response parsing, static files and client write buffers are outside this counter.
+Use a shared counter across all event loops. Inspect Content-Length for early rejection only. Reserve actual body bytes as they arrive, including chunked data, before appending. Empty declarations consume no budget. Release the reservation on rejection, upload disconnect, timeout or handoff once the buffer is discarded. Reject `SWIFTLETS_MAX_BODY_BYTES` above the 16 MiB aggregate limit at startup. Base64 copies, response parsing, static files and client write buffers are outside this counter.
 
 For an early error, send one complete response with Connection close, stop accepting work on that connection, discard further input and close after a bounded drain. Avoid resetting a connection with unread upload data immediately after writing the error. Never dispatch a pipelined request from that connection.
 
@@ -43,6 +44,8 @@ Acquire a dynamic slot before creating route storage, encoding stdin or launchin
 ## Deadlines and cleanup
 
 Measure elapsed time with a monotonic clock. Start the route deadline at admission and include launch, stdin, stdout, stderr and exit. The first terminal outcome wins. Send no partial stdout. Preserve the successful early-stdin-close behavior and log the diagnostic tail even on nonzero exit. Other execution failures remain HTTP 500.
+
+Once the server observes the direct child exit, it releases the slot, closes stdin and drains stdout and stderr until both reach EOF or one second elapses. Additional output never extends this window. The original route deadline still applies. If it expires during the drain, the server returns HTTP 504 even if the child exited successfully.
 
 On deadline or overflow, respond once, stop I/O and send TERM to the owned process group. Escalate to KILL after the grace period if necessary. Never target the server group or an unrelated new leader. Close server pipe endpoints even when a detached descendant retains its end. Release capacity once the direct child has been reaped. Do not wait indefinitely for descendant EOF or cleanup callbacks. If the direct child remains alive, retain its slot and report the failure. A process cap covers direct route children, not arbitrary descendants.
 

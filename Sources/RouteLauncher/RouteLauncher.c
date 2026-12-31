@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <signal.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -21,7 +22,7 @@ pid_t route_launch(const char *path, const char *directory, char *const env[],
     pid_t pid = fork();
     if (pid < 0) return -1;
     if (pid == 0) {
-        if (setpgid(0, 0) || chdir(directory) ||
+        if (signal(SIGPIPE, SIG_DFL) == SIG_ERR || setpgid(0, 0) || chdir(directory) ||
             dup2(input, 0) < 0 || dup2(output, 1) < 0 || dup2(diagnostics, 2) < 0) {
             _exit(126);
         }

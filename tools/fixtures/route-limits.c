@@ -29,15 +29,19 @@ int main(void) {
             return 0;
         }
         sleep(10);
-    } else if (!strcmp(path, "/detached")) {
+    } else if (!strcmp(path, "/detached") || !strcmp(path, "/background")) {
         pid_t child = fork();
         assert(child >= 0);
         if (child == 0) {
             assert(setsid() != -1);
+            if (!strcmp(path, "/background")) {
+                usleep(100000);
+                fputs("background diagnostic\n", stderr);
+            }
             sleep(5);
             return 0;
         }
-        sleep(10);
+        if (!strcmp(path, "/detached")) sleep(10);
     } else if (!strcmp(path, "/exact") || !strcmp(path, "/over")) {
         for (int i = 0; i < 4096; i++) printf("%01024d", 0);
         if (!strcmp(path, "/over")) putchar('x');

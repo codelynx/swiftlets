@@ -108,7 +108,7 @@ grep -Fq 'No route found' server.log
 
 fetch "$base/signal" > response
 echo "Child SIGPIPE disposition: $(cat response)"
-grep -Exq 'default|ignored' response
+grep -qx default response
 
 fetch -c cookies "$base/contact?set-theme=dark" > response
 fetch -b cookies "$base/contact" > response

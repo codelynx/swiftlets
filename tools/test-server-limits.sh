@@ -23,7 +23,7 @@ mkdir -p "$site"/{web,bin}
 clang tools/fixtures/route-limits.c -o "$site/fixture"
 clang tools/fixtures/upload-client.c -o "$site/uploads"
 cd "$site"
-for route in hold hang detached exact over noisy ok; do
+for route in hold hang detached background exact over noisy ok; do
     cp fixture "bin/$route"
     touch "web/$route.webbin"
 done
@@ -79,7 +79,7 @@ burst() {
     echo "PASS: $total concurrent requests, $limit admitted, $((total-limit)) rejected, static file available"
 }
 
-for invalid in MAX_CHILDREN=0 MAX_BODY_BYTES=-1 ROUTE_TIMEOUT_MS=9223372036854775807; do
+for invalid in MAX_CHILDREN=0 MAX_BODY_BYTES=-1 MAX_BODY_BYTES=16777217 ROUTE_TIMEOUT_MS=9223372036854775807; do
     env "SWIFTLETS_$invalid" "$server" . --host 127.0.0.1 --port 0 > invalid.log 2>&1 &
     pid=$!
     for attempt in {1..50}; do
@@ -109,6 +109,11 @@ wait "$uploadJob"
 
 start SWIFTLETS_MAX_CHILDREN=2 SWIFTLETS_MAX_BODY_BYTES=65536
 burst 2 3
+# The direct child exits with "ok", but its detached child holds both pipes for five seconds.
+fetch -f --max-time 3 "$base/background" > response
+grep -qx ok response
+grep -Fq 'background diagnostic' server.log
+echo 'PASS: returned route output before the detached pipe holder exited'
 printf '%065536d' 0 > form
 cp form excessive
 printf x >> excessive
@@ -119,7 +124,7 @@ for encoding in 'Transfer-Encoding:' 'Transfer-Encoding: chunked'; do
 done
 echo 'PASS: declared and chunked body boundaries'
 
-start SWIFTLETS_MAX_CHILDREN=1 SWIFTLETS_ROUTE_TIMEOUT_MS=500
+start SWIFTLETS_MAX_CHILDREN=1 SWIFTLETS_ROUTE_TIMEOUT_MS=500 SWIFTLETS_MAX_BODY_BYTES=16777216
 expect 500 "$base/broken"
 expect 200 "$base/ok"
 printf '%0262144d' 0 > large
