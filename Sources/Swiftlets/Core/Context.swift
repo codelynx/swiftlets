@@ -48,9 +48,13 @@ public struct Resources: Sendable {
     public func read(named name: String) throws -> Foundation.Data {
         // Try each path in order until we find the resource
         for basePath in resourcePaths {
-            let fullPath = basePath + name
-            if FileManager.default.fileExists(atPath: fullPath) {
-                return try Foundation.Data(contentsOf: URL(fileURLWithPath: fullPath))
+            let directory = URL(fileURLWithPath: basePath, isDirectory: true).resolvingSymlinksInPath()
+            let file = directory.appendingPathComponent(name).resolvingSymlinksInPath()
+            guard file.pathComponents.starts(with: directory.pathComponents) else {
+                throw ResourceError.notFound(name)
+            }
+            if FileManager.default.fileExists(atPath: file.path) {
+                return try Foundation.Data(contentsOf: file)
             }
         }
         

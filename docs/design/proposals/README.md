@@ -1,11 +1,12 @@
 # Feature Proposals
 
-**Last Updated**: 2025-10-15
+**Last Updated**: 2026-12-31
 
 Feature proposals and RFCs (Request for Comments) for future work on Swiftlets. These documents outline potential features, design alternatives, and gather community feedback.
 
 ## Contents
 
+- [Preserve HTTP request values and route resources](request-handling-and-resource-context.md) — Approved with changes
 - **[resources-storage-api.md](resources-storage-api.md)** - Original proposal for SwiftletContext API (now implemented - see [user guide](../../guides/advanced/resources-storage.md))
 
 ## Planned Documents

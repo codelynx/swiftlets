@@ -58,7 +58,8 @@ struct ServerConfig {
             ?? 8080
         
         return ServerConfig(
-            siteRoot: siteRoot,
+            // Route processes change working directory before reading shared resources.
+            siteRoot: URL(fileURLWithPath: siteRoot, isDirectory: true).standardizedFileURL.path,
             host: host,
             port: port,
             debug: debug
