@@ -74,7 +74,7 @@ int main(void) {
     return 0;
 }
 C
-port=$((20000 + RANDOM))
+port=$((13000 + RANDOM % 13000))
 base="http://127.0.0.1:$port"
 "$server" . --host 127.0.0.1 --port "$port" --debug > server.log 2>&1 &
 pid=$!

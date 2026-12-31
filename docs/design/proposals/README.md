@@ -6,6 +6,8 @@ Feature proposals and RFCs (Request for Comments) for future work on Swiftlets. 
 
 ## Contents
 
+- [Commit review for route limits and child cleanup](route-limits-implementation-review.md) — Awaiting review
+- [Bound route processes, request bodies and output](route-limits-and-cleanup.md) — Revised for implementation
 - [Restrict server file access and prevent route pipe deadlocks](server-paths-and-process-io.md) — Approved
 - [Preserve HTTP request values and route resources](request-handling-and-resource-context.md) — Approved with changes
 - **[resources-storage-api.md](resources-storage-api.md)** - Original proposal for SwiftletContext API (now implemented - see [user guide](../../guides/advanced/resources-storage.md))

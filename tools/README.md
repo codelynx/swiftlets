@@ -20,6 +20,16 @@ a 256 KiB form and a child that fills stderr before reading stdin. It also
 checks failed-child diagnostics, concurrent early exits and child SIGPIPE behavior.
 Run it separately from `swift test` on both macOS and Linux before release.
 
+### `test-server-limits.sh`
+
+After `swift build`, run `./tools/test-server-limits.sh` on macOS and Linux.
+The script starts isolated loopback servers and checks a 60-request burst,
+body accounting and the 15-second upload timer, output bounds, deadlines,
+process groups and recovery when a detached child holds a pipe open.
+It uses Bash, curl and Clang. See the [limits RFC](../docs/design/proposals/route-limits-and-cleanup.md)
+for settings and rollout checks. Run `./build-server` before using `./run-site`
+because the launcher prefers the installed platform binary.
+
 ### `check-ubuntu-prerequisites.sh`
 Checks if Ubuntu ARM64 system has all required prerequisites for Swift development.
 - Verifies OS version and architecture

@@ -36,13 +36,14 @@ struct ServerConfig {
     let host: String
     let port: Int
     let debug: Bool
+    let limits: ServerLimits
     
     // Computed properties
     var webRoot: String {
         "\(siteRoot)/web"
     }
     
-    static func resolve(siteRoot: String, cliHost: String?, cliPort: Int?, debug: Bool) -> ServerConfig {
+    static func resolve(siteRoot: String, cliHost: String?, cliPort: Int?, debug: Bool) throws -> ServerConfig {
         // Host: CLI argument > environment variable > default
         let host = cliHost 
             ?? ProcessInfo.processInfo.environment["SWIFTLETS_HOST"] 
@@ -58,7 +59,8 @@ struct ServerConfig {
             siteRoot: URL(fileURLWithPath: siteRoot, isDirectory: true).standardizedFileURL.path,
             host: host,
             port: port,
-            debug: debug
+            debug: debug,
+            limits: try ServerLimits()
         )
     }
 }
@@ -97,36 +99,75 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
     private let config: ServerConfig
     private var accumulatedData = Data()
     private var requestHead: HTTPRequestHead?
-    
+    private var bodyTimer: Scheduled<Void>?
+    private var draining = false
+
     init(config: ServerConfig) {
         self.config = config
     }
-    
+
+    private func takeBody() -> Data {
+        bodyTimer?.cancel()
+        bodyTimer = nil
+        requestHead = nil
+        defer { accumulatedData = Data() }
+        return accumulatedData
+    }
+
+    func channelInactive(context: ChannelHandlerContext) {
+        config.limits.releaseBody(takeBody().count)
+        context.fireChannelInactive()
+    }
+
+    private func rejectUpload(_ context: ChannelHandlerContext, _ status: HTTPResponseStatus) {
+        draining = true
+        config.limits.releaseBody(takeBody().count)
+        sendErrorResponse(context: context, status: status, message: status.reasonPhrase)
+        // Keep reading and discarding bytes briefly to avoid a reset hiding the response.
+        let channel = context.channel
+        context.eventLoop.scheduleTask(in: ServerLimits.drainTimeout) {
+            channel.close(promise: nil)
+        }
+    }
+
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
-        let reqPart = unwrapInboundIn(data)
-        
-        switch reqPart {
+        guard !draining else { return }
+        switch unwrapInboundIn(data) {
         case .head(let head):
             requestHead = head
-            accumulatedData = Data()
-            
-        case .body(let buffer):
-            var data = Data()
-            buffer.withUnsafeReadableBytes { bytes in
-                data.append(contentsOf: bytes)
+            if let length = head.headers.first(name: "Content-Length").flatMap(UInt64.init),
+               length > UInt64(config.limits.maxBodyBytes) {
+                rejectUpload(context, .payloadTooLarge)
+                return
             }
-            accumulatedData.append(data)
-            
+            let bound = NIOLoopBound(context, eventLoop: context.eventLoop)
+            bodyTimer = context.eventLoop.scheduleTask(in: ServerLimits.uploadTimeout) {
+                self.rejectUpload(bound.value, .requestTimeout)
+            }
+        case .body(let buffer):
+            let count = buffer.readableBytes
+            guard count <= config.limits.maxBodyBytes - accumulatedData.count else {
+                rejectUpload(context, .payloadTooLarge)
+                return
+            }
+            guard config.limits.reserveBody(count) else {
+                rejectUpload(context, .serviceUnavailable)
+                return
+            }
+            accumulatedData.append(contentsOf: buffer.readableBytesView)
         case .end:
             guard let head = requestHead else { return }
-            
+            // A synchronous response can deliver a pipelined request reentrantly.
+            let body = takeBody()
+            defer { config.limits.releaseBody(body.count) }
+
             guard let path = SitePath(head.uri) else {
                 let rawPath = head.uri.prefix { $0 != "?" }
                 log(.debug, "Rejected request path: \(String(reflecting: String(rawPath)))")
                 sendErrorResponse(context: context, status: .notFound, message: "Not Found")
                 return
             }
-            handleWebbinRequest(path: path, request: head, body: accumulatedData, context: context)
+            handleWebbinRequest(path: path, request: head, body: body, context: context)
         }
     }
 
@@ -207,6 +248,10 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
         
         log(.debug, "Executing swiftlet: \(executablePath)")
         
+        guard let slot = config.limits.admit() else {
+            sendErrorResponse(context: context, status: .serviceUnavailable, message: "Server busy")
+            return
+        }
         let resources: [String]
         do {
             resources = try resourcePaths(for: path)
@@ -270,7 +315,7 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
         do {
             let data = try JSONSerialization.data(withJSONObject: requestDict)
             let boundContext = NIOLoopBound(context, eventLoop: context.eventLoop)
-            try RouteProcess.run(process, request: data, on: context.eventLoop).whenComplete { result in
+            RouteProcess.run(process, request: data, slot: slot, on: context.eventLoop).whenComplete { result in
                 let context = boundContext.value
                 guard context.channel.isActive else { return }
                 switch result {
@@ -281,6 +326,18 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
                         self.sendErrorResponse(context: context, status: .internalServerError, message: "Invalid swiftlet output")
                     }
                 case .failure(let error):
+                    if let failure = error as? RouteProcess.Failure {
+                        switch failure {
+                        case .timeout:
+                            self.sendErrorResponse(context: context, status: .gatewayTimeout, message: "Route timed out")
+                            return
+                        case .overflow:
+                            self.sendErrorResponse(context: context, status: .badGateway, message: "Route output too large")
+                            return
+                        default:
+                            break
+                        }
+                    }
                     log(.error, "Swiftlet failed: \(error)")
                     self.sendErrorResponse(context: context, status: .internalServerError, message: "Swiftlet failed")
                 }
@@ -368,6 +425,9 @@ final class SwiftletHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
     private func sendErrorResponse(context: ChannelHandlerContext, status: HTTPResponseStatus, message: String) {
         var headers = HTTPHeaders()
         headers.add(name: "Content-Type", value: "text/plain; charset=utf-8")
+        headers.add(name: "Content-Length", value: String(message.utf8.count))
+        if status == .serviceUnavailable { headers.add(name: "Retry-After", value: "1") }
+        if draining { headers.add(name: "Connection", value: "close") }
         
         let head = HTTPResponseHead(version: .http1_1, status: status, headers: headers)
         context.write(wrapOutboundOut(.head(head)), promise: nil)
@@ -424,7 +484,7 @@ struct SwiftletsServer: ParsableCommand {
         let sitePath = siteRoot ?? FileManager.default.currentDirectoryPath
         
         // Create configuration
-        let config = ServerConfig.resolve(
+        let config = try ServerConfig.resolve(
             siteRoot: sitePath,
             cliHost: host,
             cliPort: port,
@@ -439,6 +499,8 @@ struct SwiftletsServer: ParsableCommand {
         log(.info, "  Port: \(config.port)")
         log(.info, "  Platform: \(detectPlatform())/\(detectArchitecture())")
         
+        log(.info, "Route limits: \(config.limits.maxChildren) children, \(config.limits.maxBodyBytes) body bytes, \(config.limits.routeTimeout.nanoseconds / 1_000_000) ms")
+
         // Check if web root exists
         let fileManager = FileManager.default
         var isDirectory: ObjCBool = false
