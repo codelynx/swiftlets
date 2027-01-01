@@ -56,8 +56,8 @@ extension HTMLElement {
         <html>
         <head>
             <meta charset="UTF-8">
-            <title>\(metadata.title)</title>
-            \(metadata.meta.map { "<meta name=\"\($0.key)\" content=\"\($0.value)\">" }.joined(separator: "\n    "))
+            <title>\(metadata.title.escapedContent())</title>
+            \(metadata.meta.map { "<meta name=\"\($0.key.escaped())\" content=\"\($0.value.escaped())\">" }.joined(separator: "\n    "))
         </head>
         <body>
             \(htmlContent)
