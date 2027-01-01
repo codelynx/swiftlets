@@ -2,12 +2,10 @@ import Swiftlets
 
 @main
 struct HomePage: SwiftletMain {
-    var title = "Welcome to Swiftlets"
+    let title = "My Website"
 
     var body: some HTMLElement {
-        VStack(spacing: 16) {
-            H1("Welcome to Swiftlets!")
-            P("Edit src/index.swift to make this page yours.")
-        }
+        H1("Hello, World!")
+        P("Welcome to my website.")
     }
 }

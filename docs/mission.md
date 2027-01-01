@@ -4,6 +4,26 @@ Swiftlets makes building dynamic websites with Swift as straightforward as organ
 
 If you know Swift, you can build a website using familiar types and functions without learning a separate template language or registering routes by hand.
 
+## A complete home page
+
+Save this as `src/index.swift` to serve it at `/`.
+
+```swift
+import Swiftlets
+
+@main
+struct HomePage: SwiftletMain {
+    let title = "My Website"
+
+    var body: some HTMLElement {
+        H1("Hello, World!")
+        P("Welcome to my website.")
+    }
+}
+```
+
+Swiftlets supplies the HTML document around the page. Add layout containers and shared components when the content needs them.
+
 ## Who it’s for
 
 Swift developers who want to build a website. A portfolio, blog, documentation site or small business website is a good fit.

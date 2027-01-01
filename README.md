@@ -13,7 +13,27 @@
 
 ## What is Swiftlets?
 
-Swiftlets is a lightweight, Swift-based web framework that brings the simplicity of file-based routing and the power of type-safe HTML generation to server-side Swift development. Inspired by modern web frameworks, it offers a unique approach where each route is an independent executable module.
+Swiftlets turns Swift files into web pages. Each page compiles to its own executable, and its location determines its URL.
+
+## Hello, World!
+
+This is the complete home page that `swiftlets new MyWebsite` creates in `src/index.swift`.
+
+```swift
+import Swiftlets
+
+@main
+struct HomePage: SwiftletMain {
+    let title = "My Website"
+
+    var body: some HTMLElement {
+        H1("Hello, World!")
+        P("Welcome to my website.")
+    }
+}
+```
+
+Swiftlets serves this page at `/`. It uses `title` for the browser tab and renders the heading and paragraph directly inside the HTML body.
 
 ### ✨ Key Features
 
@@ -131,115 +151,27 @@ The build scripts make it easy to work with any site:
 - **[Study the Source](https://github.com/codelynx/swiftlets/tree/main/sites/swiftlets-site)** - Learn from real examples
 - **[HTML DSL Guide](/docs)** - Master the SwiftUI-like syntax
 
-## 📝 Create Your First Page
+## Personalize the greeting
 
-### Traditional Approach
+Add a query property to the starter page and use it in the heading.
 
-Create a simple page using the Swiftlets HTML DSL:
-
-```swift
-// src/index.swift
-import Foundation
-import Swiftlets
-
-@main
-struct HomePage {
-    static func main() async throws {
-        // Parse the request from stdin
-        let request = try JSONDecoder().decode(Request.self, from: FileHandle.standardInput.readDataToEndOfFile())
-        
-        let html = Html {
-            Head {
-                Title("Welcome to Swiftlets!")
-                Meta(name: "viewport", content: "width=device-width, initial-scale=1.0")
-            }
-            Body {
-                Container(maxWidth: .large) {
-                    VStack(spacing: 40) {
-                        H1("Hello, Swiftlets! 👋")
-                            .style("text-align", "center")
-                            .style("margin-top", "3rem")
-                        
-                        P("Build modern web apps with Swift")
-                            .style("font-size", "1.25rem")
-                            .style("text-align", "center")
-                            .style("color", "#6c757d")
-                        
-                        HStack(spacing: 20) {
-                            Link(href: "/docs/getting-started", "Get Started")
-                                .class("btn btn-primary")
-                            Link(href: "/showcase", "See Examples")
-                                .class("btn btn-outline-secondary")
-                        }
-                        .style("justify-content", "center")
-                    }
-                }
-                .style("padding", "3rem 0")
-            }
-        }
-        
-        let response = Response(
-            status: 200,
-            headers: ["Content-Type": "text/html; charset=utf-8"],
-            body: html.render()
-        )
-        
-        print(try JSONEncoder().encode(response).base64EncodedString())
-    }
-}
-```
-
-### SwiftUI-Style Approach (NEW!)
-
-Or use the new SwiftUI-inspired API with property wrappers:
 
 ```swift
-// src/index.swift
 import Swiftlets
 
 @main
 struct HomePage: SwiftletMain {
-    @Query("name") var userName: String?
-    @Cookie("theme") var theme: String?
-    
-    var title = "Welcome to Swiftlets!"
-    var meta = ["viewport": "width=device-width, initial-scale=1.0"]
-    
+    @Query("name") var name: String?
+    let title = "My Website"
+
     var body: some HTMLElement {
-        Container(maxWidth: .large) {
-            VStack(spacing: 40) {
-                H1("Hello, \(userName ?? "Swiftlets")! 👋")
-                    .style("text-align", "center")
-                    .style("margin-top", "3rem")
-                
-                P("Build modern web apps with Swift")
-                    .style("font-size", "1.25rem")
-                    .style("text-align", "center")
-                    .style("color", theme == "dark" ? "#adb5bd" : "#6c757d")
-                
-                HStack(spacing: 20) {
-                    Link(href: "/docs/getting-started", "Get Started")
-                        .class("btn btn-primary")
-                    Link(href: "/showcase", "See Examples")
-                        .class("btn btn-outline-secondary")
-                }
-                .style("justify-content", "center")
-            }
-        }
-        .style("padding", "3rem 0")
+        H1("Hello, \(name ?? "World")!")
+        P("Welcome to my website.")
     }
 }
 ```
 
-Build and access your page:
-
-```bash
-# From your project directory
-./build-site my-site
-./run-site my-site
-
-# Your page is now available at http://localhost:8080/
-```
+Run `swiftlets build` in the site directory while the server is running. Open [the personalized page](http://127.0.0.1:8080/?name=Kaz) to see “Hello, Kaz!” and [the home page](http://127.0.0.1:8080/) to see the original greeting.
 
 ## 📂 Project Structure
 
@@ -248,6 +180,7 @@ my-site/
 ├── src/                    # Swift source files
 │   ├── index.swift         # Home page (/)
 │   ├── about.swift         # About page (/about)
+│   ├── shared/             # Reusable components
 │   └── api/
 │       └── users.swift     # API endpoint (/api/users)
 ├── web/                    # Public web root
@@ -255,8 +188,7 @@ my-site/
 │   ├── styles/            # CSS files
 │   ├── scripts/           # JavaScript files
 │   └── images/            # Static assets
-├── bin/                    # Compiled executables (generated)
-└── Components.swift       # Shared components (optional)
+└── bin/                    # Compiled executables (generated)
 ```
 
 ## 🎯 Core Concepts

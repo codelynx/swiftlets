@@ -44,7 +44,8 @@ start() {
         if fetch / > "$root/home" 2>/dev/null; then break; fi
         sleep 0.1
     done
-    grep -Fq 'Welcome to Swiftlets!' "$root/home"
+    grep -Fq '<title>My Website</title>' "$root/home"
+    grep -Fq '<h1>Hello, World!</h1><p>Welcome to my website.</p>' "$root/home"
     test ! -e "$TRAP_FILE"
 }
 stop() {
@@ -149,7 +150,7 @@ if swiftlets init; then echo "init overwrote an existing page" >&2; exit 1; fi
 grep -qx original src/index.swift
 [[ ! -e .gitignore && ! -e web && ! -e README.md ]]
 swiftlets init --force
-grep -Fq 'Welcome to Swiftlets!' src/index.swift
+grep -Fq 'H1("Hello, World!")' src/index.swift
 grep -qx other src/keep.txt
 cd "$root"
 swiftlets new 'site & sample' --skip-git
