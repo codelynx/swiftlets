@@ -1,303 +1,51 @@
-# Swiftlets CLI Documentation
+# Swiftlets CLI
 
-The Swiftlets CLI provides a streamlined development experience for creating and managing Swiftlets projects.
+## Install
 
-## Installation
+Use Swift 6 or later on macOS or Linux. Keep the Swift toolchain installed to compile pages. Install Git for the default repository initialization, or pass `--skip-git` to `new`.
 
-```bash
-# From the Swiftlets repository root
-./install-cli.sh
+From the Swiftlets checkout, choose a new directory. The installer builds the tools in release mode and refuses to merge with an existing installation.
 
-# The installer will:
-# - Build the CLI in release mode
-# - Install to ~/.local/bin (user) or /usr/local/bin (system)
-# - Create a wrapper script with SWIFTLETS_HOME set
+```sh
+./install-cli.sh "$HOME/Swiftlets Tools"
+export PATH="$HOME/Swiftlets Tools:$PATH"
 ```
 
-### Manual Installation
+Add the export to your shell profile to use the CLI in future sessions. Move the whole folder together and update PATH if you relocate it. It contains both executables, the site builder, framework sources and starter template.
 
-```bash
-cd cli
-swift build -c release
-cp .build/release/swiftlets /usr/local/bin/
+```text
+Swiftlets Tools/
+├── swiftlets
+├── swiftlets-server
+├── build-site
+├── Sources/Swiftlets/
+└── templates/blank/
 ```
+
+## Create a site
+
+Run these commands in an empty working directory outside the checkout.
+
+```sh
+swiftlets new "My Website"
+cd "My Website"
+swiftlets build
+swiftlets serve
+```
+
+Open <http://127.0.0.1:8080/>. Edit `src/index.swift`, run `swiftlets build` from another terminal in the site directory and refresh the browser. Stop the server with Ctrl+C.
 
 ## Commands
 
-### `swiftlets new`
+- `swiftlets new <directory>` creates a new site and initializes Git. The only template is `blank`. Use `--skip-git` to omit Git initialization.
+- `swiftlets init` creates the same starter in the current directory without initializing Git. It checks all three destinations before writing. `--force` replaces `src/index.swift`, `README.md` and `.gitignore`. Back up any edits first.
+- `swiftlets build` builds the current site. Use `swiftlets build docs/index` to select one route. `--clean` removes generated outputs before rebuilding, `--verbose` shows compiler details and `--release` enables optimization.
+- `swiftlets serve [directory]` starts the sibling server. Default host is `127.0.0.1`, port 8080. Use `--host`, `--port`, `--debug` or `--quiet` as needed. When running from a SwiftPM checkout, `--release` selects its release server. Serving never builds the site.
 
-Create a new Swiftlets project from a template.
+## Site files
 
-```bash
-swiftlets new <project-name> [options]
-```
+Put pages in `src/`. For example, `src/news/index.swift` serves `/news/`. Put shared components in `src/shared/` or a section's own `shared/` folder. The builder includes shared files from the page's directory and its ancestors. Place public images and styles in `web/`.
 
-**Options:**
-- `--template <name>` - Template to use (default: blank)
-- `--skip-git` - Skip git repository initialization
+Both build commands use `build-site`. The builder writes executables to `bin/`, route markers to `web/` and private records to `.build/swiftlets-routes/`. Run a full build after deleting or moving pages. Keep the build records so cleanup can identify the files it generated. To remove generated routes without rebuilding, run `build-site . --clean`.
 
-**Examples:**
-```bash
-# Create a new project with default template
-swiftlets new my-website
-
-# Use a specific template
-swiftlets new my-blog --template blog
-
-# Create without git
-swiftlets new my-app --skip-git
-```
-
-**Available Templates:**
-- `blank` - Minimal starter template (default)
-- More templates can be added to `templates/`
-
-### `swiftlets init`
-
-Initialize Swiftlets in an existing directory.
-
-```bash
-swiftlets init [options]
-```
-
-**Options:**
-- `--force` - Overwrite existing files
-
-**What it creates:**
-- `src/` - Source directory for swiftlets
-- `web/` - Web root directory
-- `web/bin/` - Compiled swiftlets
-- `Package.swift` - Swift package manifest
-- `Makefile` - Build convenience commands
-- `.gitignore` - Git ignore patterns
-- `src/index.swift` - Sample swiftlet
-
-**Example:**
-```bash
-cd my-existing-project
-swiftlets init
-```
-
-### `swiftlets serve`
-
-Start the development server.
-
-```bash
-swiftlets serve [path] [options]
-```
-
-**Arguments:**
-- `path` - Site directory (default: current directory)
-
-**Options:**
-- `-p, --port <port>` - Port to listen on (default: 8080)
-- `-h, --host <host>` - Host to bind to (default: 127.0.0.1)
-- `--release` - Use release build of server
-- `--quiet` - Suppress server output
-- `--debug` - Enable debug logging
-
-**Examples:**
-```bash
-# Serve current directory
-swiftlets serve
-
-# Serve specific site
-swiftlets serve sites/swiftlets-site
-
-# Use custom port
-swiftlets serve --port 3000
-
-# Bind to all interfaces
-swiftlets serve --host 0.0.0.0
-
-# Enable debug logging
-swiftlets serve --debug
-```
-
-### `swiftlets build`
-
-Build swiftlets for the current project.
-
-```bash
-swiftlets build [target] [options]
-```
-
-**Arguments:**
-- `target` - Specific swiftlet to build (builds all if omitted)
-
-**Options:**
-- `--release` - Build in release mode with optimizations
-- `--clean` - Clean build artifacts before building
-- `--verbose` - Show detailed build output
-
-**Examples:**
-```bash
-# Build all swiftlets
-swiftlets build
-
-# Build specific swiftlet
-swiftlets build index
-
-# Production build
-swiftlets build --release --clean
-
-# Debug build issues
-swiftlets build --verbose
-```
-
-## Project Structure
-
-The CLI expects/creates this project structure:
-
-```
-my-project/
-├── Package.swift       # Swift package manifest
-├── Makefile           # Convenience commands
-├── .gitignore         # Git ignore patterns
-├── src/               # Swiftlet source files
-│   ├── index.swift    # Main page swiftlet
-│   └── about.swift    # Additional swiftlets
-└── web/               # Web root (served by server)
-    ├── index.webbin   # Route mapping files
-    ├── style.css      # Static assets
-    └── bin/           # Compiled swiftlets
-        ├── index      # Executable from index.swift
-        └── about      # Executable from about.swift
-```
-
-## Server Integration
-
-The CLI automatically configures the server with the appropriate site root and options using command-line arguments.
-
-## Platform Support
-
-The CLI works on both macOS and Linux:
-
-- **macOS**: Intel (x86_64) and Apple Silicon (arm64)
-- **Linux**: x86_64 and ARM64 (aarch64)
-
-The CLI automatically detects the platform and finds the appropriate server binary.
-
-## Using the `smake` Wrapper
-
-For convenience when working from the project root, use the `smake` wrapper:
-
-```bash
-# List all available sites
-./smake list
-
-# Run sites with simple syntax
-./smake run                                    # Run default site
-./smake run sites/swiftlets-site      # Run specific site
-./smake run sites/tests/test-html              # Run test site
-
-# Build sites
-./smake build                                  # Build default site
-./smake build sites/swiftlets-site    # Build specific site
-
-# Clean sites
-./smake clean sites/swiftlets-site    # Clean site artifacts
-
-# Development mode
-./smake dev sites/swiftlets-site      # Run in dev mode
-```
-
-The `smake` wrapper provides positional argument syntax instead of the traditional `make SITE=path` syntax.
-
-## Development Workflow
-
-### Basic Workflow
-
-```bash
-# 1. Create new project
-swiftlets new my-app
-
-# 2. Navigate to project
-cd my-app
-
-# 3. Start development server
-swiftlets serve
-
-# 4. Edit src/index.swift
-# 5. Build changes
-swiftlets build
-
-# 6. Refresh browser
-```
-
-### Advanced Workflow
-
-```bash
-# Initialize in existing project
-cd existing-project
-swiftlets init
-
-# Build for production
-swiftlets build --release --clean
-
-# Serve on different port
-swiftlets serve --port 3000
-
-# Build specific swiftlet
-swiftlets build api/users
-```
-
-## Configuration
-
-The CLI respects these environment variables:
-
-- `SWIFTLETS_HOME` - Path to Swiftlets repository (set by installer)
-- Standard server variables (see [Configuration Guide](CONFIGURATION.md))
-
-## Troubleshooting
-
-### "Server not found" Error
-
-The CLI looks for the server in these locations:
-1. `bin/{os}/{arch}/swiftlets-server`
-2. Platform-specific build directories
-3. `/usr/local/bin/swiftlets-server`
-
-Build the server first:
-```bash
-cd $SWIFTLETS_HOME/core
-swift build --product swiftlets-server
-```
-
-### Template Not Found
-
-Templates are searched in:
-1. `../../templates/` (development)
-2. `/usr/local/share/swiftlets/templates/` (installed)
-3. Relative to CLI executable
-
-### Permission Denied
-
-If installed to system directories:
-```bash
-sudo ./install-cli.sh
-```
-
-Or install to user directory:
-```bash
-./install-cli.sh  # Installs to ~/.local/bin
-```
-
-## Future Enhancements
-
-Planned features for the CLI:
-
-1. **Auto-compilation** - `swiftlets serve --watch`
-2. **Hot reload** - Automatic browser refresh
-3. **Deployment** - `swiftlets deploy`
-4. **Testing** - `swiftlets test`
-5. **Package management** - `swiftlets add <package>`
-
-## Contributing
-
-The CLI source is in `cli/` directory. To contribute:
-
-1. Make changes to `cli/Sources/SwiftletsCLI/`
-2. Test with `swift run` in the cli directory
-3. Build release with `swift build -c release`
-4. Test the built binary
+A matching binary and marker from the older builder can be adopted by rebuilding a page that still has source. If only the marker and source remain, the builder recognizes a single line of 32 hexadecimal characters as a generated marker and rebuilds the page. Review any older orphaned files manually. The builder leaves unrecorded files alone during cleanup.

@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/Platform-macOS%20|%20Linux-lightgray.svg)](https://swift.org)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-🌐 **Live Demo**: [http://swiftlet.eastlynx.com:8080/](http://swiftlet.eastlynx.com:8080/)
+[Our mission](docs/mission.md) · [CLI guide](docs/guides/reference/cli.md)
 
 > [!WARNING]
 > **Development Status**: Swiftlets is under active development and is **NOT ready for production use**. APIs may change, and features may be incomplete. We welcome feedback and contributions to help shape the future of Swift on the web!
@@ -21,37 +21,37 @@ Swiftlets is a lightweight, Swift-based web framework that brings the simplicity
 - **🏗 Declarative HTML DSL** - SwiftUI-like syntax for type-safe HTML generation
 - **🎯 SwiftUI-Style API** - Property wrappers (`@Query`, `@Cookie`, `@Environment`) for easy data access
 - **🔧 Zero Configuration** - No complex routing tables or configuration files
-- **🔒 Security First** - Source files stay outside the web root, MD5 integrity checks
-- **♻️ Hot Reload** - Automatic compilation and reloading during development
+- **Private sources** - Swift source files and compiled pages stay outside the web root
+- **Incremental builds** - Rebuild changed pages and refresh the browser
 - **🌍 Cross-Platform** - Works on macOS (Intel/Apple Silicon) and Linux (x86_64/ARM64)
 
 ## 🚀 Getting Started
 
-Get up and running with Swiftlets in just a few minutes. This guide will walk you through installation, creating your first project, and understanding the basics.
+### 1. Create your first site
 
-### 1. Clone and Build
+Install Swift 6 or later and Git. From a fresh working directory, run these commands to install the CLI into a new folder and build your first page.
 
-First, ensure you have Swift installed (5.7 or later), then clone the Swiftlets repository and build the server:
-
-```bash
-# Clone the repository
+```sh
 git clone https://github.com/codelynx/swiftlets.git
-cd swiftlets
-
-# Build the server (one time setup)
-./build-server
+./swiftlets/install-cli.sh "$HOME/Swiftlets Tools"
+export PATH="$HOME/Swiftlets Tools:$PATH"
+swiftlets new MyWebsite
+cd MyWebsite
+swiftlets build
+swiftlets serve
 ```
 
-This builds the server binary and places it in the platform-specific directory (e.g., `bin/macos/arm64/`).
+Open <http://127.0.0.1:8080/>. Edit `src/index.swift`, run `swiftlets build` from a second terminal in the site directory with the same PATH, then refresh. Stop the server with Ctrl+C. See the [CLI guide](docs/guides/reference/cli.md) for installation details.
 
 ### 2. Try the Showcase Site
 
-Before creating your own project, let's explore what Swiftlets can do! The repository includes a complete example site with documentation and component showcases - all built with Swiftlets.
+The repository includes a complete example site with documentation and component showcases built with Swiftlets.
 
 Build and run the example site:
 
 ```bash
-# Build the site
+# From the Swiftlets checkout
+./build-server
 ./build-site sites/swiftlets-site
 
 # Run the site
@@ -94,7 +94,7 @@ Key concepts:
 - **File-based routing:** Your file structure defines your routes
 - **Independent executables:** Each route compiles to its own binary
 - **No Makefiles needed:** The build-site script handles everything
-- **Hot reload ready:** Executables can be rebuilt without restarting the server
+- **Manual rebuilds:** Executables can be rebuilt without restarting the server
 
 ### 4. Working with Sites
 
@@ -434,7 +434,7 @@ The showcase includes:
 
 ### Other Examples
 
-- [**Templates**](sdk/templates/) - Project templates for quick start
+- [**Templates**](templates/) - Project templates for quick start
 
 ### Run Any Example
 
@@ -459,9 +459,7 @@ swiftlets/
 │   └── swiftlets-site/# Official documentation site
 ├── docs/              # Documentation
 ├── external/          # External dependencies (Ignite)
-├── sdk/               # SDK distribution
-│   ├── examples/      # SDK examples
-│   └── templates/     # Project templates
+├── templates/         # Site starter files
 └── articles/          # Blog articles and guides
 ```
 

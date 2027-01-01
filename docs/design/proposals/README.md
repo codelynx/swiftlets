@@ -6,6 +6,7 @@ Feature proposals and RFCs (Request for Comments) for future work on Swiftlets. 
 
 ## Contents
 
+- [From an empty folder to a working Swiftlets site](first-site-and-components.md) — CLI implemented, component design approved
 - [Commit review for route limits and child cleanup](route-limits-implementation-review.md) — Awaiting review
 - [Bound route processes, request bodies and output](route-limits-and-cleanup.md) — Revised for implementation
 - [Restrict server file access and prevent route pipe deadlocks](server-paths-and-process-io.md) — Approved

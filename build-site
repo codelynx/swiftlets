@@ -12,7 +12,7 @@
 #
 # Example: ./build-site sites/swiftlets-site --static
 
-set -e
+set -eo pipefail
 
 # Colors for output
 RED='\033[0;31m'
@@ -30,6 +30,8 @@ VERBOSE=false
 FORCE_BUILD=false
 CLEAN_BUILD=false
 STATIC_BUILD=false
+RELEASE=false
+TARGET=""
 BUILD_TIMEOUT=60  # Increased from 30s for complex Swift files on EC2
 PARALLEL_BUILDS=1  # Sequential builds for memory-constrained environments
 
@@ -64,7 +66,9 @@ Arguments:
 Options:
   -v, --verbose     Show detailed build output
   -f, --force       Force rebuild all files (ignore timestamps)
-  -c, --clean       Clean bin directory and .webbin files (use alone to clean only)
+  -c, --clean       Remove generated routes (add --force to rebuild)
+      --target PATH Build only the given route, e.g. docs/index
+      --release     Optimize compiled pages
   -s, --static      Build with static Swift stdlib (Linux only, for deployment)
                     Creates self-contained binaries that don't need Swift runtime
                     Note: Increases binary size to ~100-150MB per executable
@@ -118,6 +122,15 @@ parse_args() {
                 ;;
             -c|--clean)
                 CLEAN_BUILD=true
+                shift
+                ;;
+            --target)
+                if [ -z "${2%.swift}" ]; then echo "Expected a route after --target" >&2; exit 1; fi
+                TARGET="${2%.swift}"
+                shift 2
+                ;;
+            --release)
+                RELEASE=true
                 shift
                 ;;
             -s|--static)
@@ -208,319 +221,180 @@ log() {
             echo -e "${RED}[ERROR]${NC} $message" >&2
             ;;
     esac
+    return 0
 }
 
-# Get framework sources
-get_framework_sources() {
-    echo "$SCRIPT_DIR/Sources/Swiftlets/Core/*.swift \
-        $SCRIPT_DIR/Sources/Swiftlets/HTML/Core/*.swift \
-        $SCRIPT_DIR/Sources/Swiftlets/HTML/Elements/*.swift \
-        $SCRIPT_DIR/Sources/Swiftlets/HTML/Helpers/*.swift \
-        $SCRIPT_DIR/Sources/Swiftlets/HTML/Layout/*.swift \
-        $SCRIPT_DIR/Sources/Swiftlets/HTML/Modifiers/*.swift \
-        $SCRIPT_DIR/Sources/Swiftlets/HTML/Builders/*.swift"
-}
-
-# Discover shared components for a given file
-discover_shared_components() {
-    local swift_file="$1"
-    local src_root="$SITE_ROOT/src"
-    local shared_files=""
-    
-    # Get directory path relative to src/
-    local rel_path="${swift_file#$src_root/}"
-    local dir_path=$(dirname "$rel_path")
-    
-    log DEBUG "Discovering shared components for: $rel_path"
-    
-    # Walk up directory tree from file location
-    local current_dir="$dir_path"
-    while [ "$current_dir" != "." ] && [ "$current_dir" != "/" ]; do
-        if [ -d "$src_root/$current_dir/shared" ]; then
-            log DEBUG "  Found: $current_dir/shared/"
-            # Add all Swift files in this shared directory
-            for shared_file in "$src_root/$current_dir/shared/"*.swift; do
-                if [ -f "$shared_file" ]; then
-                    shared_files="$shared_files $shared_file"
-                fi
-            done
+# Resolve paths from the same relative route for builds, cleaning and pruning.
+# Never follow a link into another tree when writing or deleting outputs.
+route_paths() {
+    local path
+    binary="$SITE_ROOT/bin/$1"
+    marker="$SITE_ROOT/web/$1.webbin"
+    record="$state/$1.route"
+    for path in "$binary" "$marker" "$record"; do
+        if [[ -L "$path" || ( -e "$path" && ! -f "$path" ) ]]; then
+            log ERROR "Expected a regular file: $path"
+            exit 1
         fi
-        current_dir=$(dirname "$current_dir")
-    done
-    
-    # Add global shared directory
-    if [ -d "$src_root/shared" ]; then
-        log DEBUG "  Found: shared/ (global)"
-        for shared_file in "$src_root/shared/"*.swift; do
-            if [ -f "$shared_file" ]; then
-                shared_files="$shared_files $shared_file"
+        path=${path%/*}
+        while [[ "$path" != "$SITE_ROOT" && -n "$path" ]]; do
+            if [[ -L "$path" || ( -e "$path" && ! -d "$path" ) ]]; then
+                log ERROR "Unsafe output path: $path"
+                exit 1
             fi
+            path=${path%/*}
         done
-    fi
-    
-    echo "$shared_files"
-}
-
-# Check if file needs building
-needs_build() {
-    local src_file="$1"
-    local output_file="$2"
-    local shared_components="$3"
-    
-    # Force build if requested
-    if [ "$FORCE_BUILD" = true ]; then
-        return 0
-    fi
-    
-    # Build if output doesn't exist
-    if [ ! -f "$output_file" ]; then
-        return 0
-    fi
-    
-    # Build if source is newer than output
-    if [ "$src_file" -nt "$output_file" ]; then
-        return 0
-    fi
-    
-    # Build if any shared component is newer than output
-    for shared_file in $shared_components; do
-        if [ "$shared_file" -nt "$output_file" ]; then
-            return 0
-        fi
     done
-    
-    # Build if legacy Components.swift is newer
-    if [ -f "$SITE_ROOT/src/Components.swift" ] && [ "$SITE_ROOT/src/Components.swift" -nt "$output_file" ]; then
-        return 0
-    fi
-    
-    # No need to build
-    return 1
 }
 
-# Build a single Swift file
-build_swift_file() {
-    local src_file="$1"
-    local rel_path="${src_file#$SITE_ROOT/src/}"
-    local output_dir="$SITE_ROOT/bin/$(dirname "$rel_path")"
-    local output_file="$SITE_ROOT/bin/${rel_path%.swift}"
-    local webbin_file="$SITE_ROOT/web/${rel_path%.swift}.webbin"
-    
-    # Create output directory
-    mkdir -p "$output_dir"
-    mkdir -p "$(dirname "$webbin_file")"
-    
-    # Discover shared components
-    local shared_components=$(discover_shared_components "$src_file")
-    
-    # Check if build is needed
-    if ! needs_build "$src_file" "$output_file" "$shared_components"; then
-        log INFO "  ✓ Up to date: $rel_path"
-        return 0
-    fi
-    
-    log INFO "  Building: $rel_path"
-    
-    # Prepare temp file (remove import Swiftlets)
-    local temp_dir="$SITE_ROOT/.build/temp"
-    mkdir -p "$temp_dir"
-    local temp_file="$temp_dir/$(basename "$src_file")"
-    
-    sed -e '/^import Swiftlets$/d' \
-        -e 's/let request = try/let _ = try/' \
-        "$src_file" > "$temp_file"
-    
-    # Build command
-    local build_cmd="swiftc -parse-as-library -module-name Swiftlets"
-    
-    # Add static linking flags if requested (Linux only)
-    if [ "$STATIC_BUILD" = true ]; then
-        if [ "$OS" = "linux" ]; then
-            build_cmd="$build_cmd -static-stdlib -static-executable"
-        else
-            log WARN "Static linking is only supported on Linux. Ignoring --static flag on $OS."
-            STATIC_BUILD=false  # Reset flag to avoid confusion in logs
-        fi
-    fi
-    
-    # Add framework sources
-    build_cmd="$build_cmd $(get_framework_sources)"
-    
-    # Add legacy Components.swift if exists
-    if [ -f "$SITE_ROOT/src/Components.swift" ]; then
-        build_cmd="$build_cmd $SITE_ROOT/src/Components.swift"
-    fi
-    
-    # Add discovered shared components
-    if [ -n "$shared_components" ]; then
-        build_cmd="$build_cmd $shared_components"
-    fi
-    
-    # Add the temp file and output
-    build_cmd="$build_cmd $temp_file -o $output_file"
-    
-    log DEBUG "Build command: $build_cmd"
-    
-    # Execute build with timeout
-    local build_start=$(date +%s)
-    local build_output
-    local build_status
-    
-    # Check for timeout command
-    if command -v gtimeout >/dev/null 2>&1; then
-        TIMEOUT_CMD="gtimeout"
-    elif command -v timeout >/dev/null 2>&1; then
-        TIMEOUT_CMD="timeout"
+checksum() {
+    if [[ $OS == macos ]]; then
+        md5 -q "$1"
     else
-        log WARN "No timeout command found. Install coreutils for build timeouts."
-        TIMEOUT_CMD=""
-    fi
-    
-    # Run build
-    if [ -n "$TIMEOUT_CMD" ]; then
-        build_output=$($TIMEOUT_CMD --foreground --kill-after=$((BUILD_TIMEOUT + 5)) $BUILD_TIMEOUT bash -c "eval $build_cmd" 2>&1)
-        build_status=$?
-    else
-        build_output=$(eval $build_cmd 2>&1)
-        build_status=$?
-    fi
-    
-    local build_end=$(date +%s)
-    local build_time=$((build_end - build_start))
-    
-    # Handle build result
-    if [ $build_status -eq 124 ]; then
-        # Timeout
-        log ERROR "    ✗ Build timeout after ${BUILD_TIMEOUT}s"
-        log ERROR "    💡 Solution: Break down complex HTML into smaller functions"
-        log ERROR "    📖 See: docs/troubleshooting-complex-expressions.md"
-        rm -f "$temp_file"
-        return 1
-    elif [ $build_status -eq 0 ]; then
-        # Success
-        if [ $build_time -gt 10 ]; then
-            log WARN "    ⚠️  Slow build: ${build_time}s"
-        else
-            log INFO "    ✓ Success (${build_time}s)"
-        fi
-        
-        # Create webbin file with MD5 hash
-        if command -v md5 >/dev/null 2>&1; then
-            md5 -q "$output_file" > "$webbin_file"
-        elif command -v md5sum >/dev/null 2>&1; then
-            md5sum "$output_file" | cut -d' ' -f1 > "$webbin_file"
-        fi
-        
-        rm -f "$temp_file"
-        return 0
-    else
-        # Build failed
-        log ERROR "    ✗ Build failed"
-        if [ -n "$build_output" ]; then
-            if echo "$build_output" | grep -q "expression.*too complex"; then
-                log ERROR "    💡 Solution: Break down complex HTML into smaller functions"
-                log ERROR "    📖 See: docs/troubleshooting-complex-expressions.md"
-            else
-                log ERROR "Build output:"
-                echo "$build_output" | sed 's/^/    /' >&2
-            fi
-        fi
-        rm -f "$temp_file"
-        return 1
+        md5sum < "$1" | cut -d' ' -f1
     fi
 }
 
-# Main build function
-build_site() {
-    log INFO "Building site: $SITE_ROOT"
-    log INFO "Platform: $OS/$ARCH"
-    if [ "$STATIC_BUILD" = true ]; then
-        log INFO "Build mode: Static (with stdlib)"
-    else
-        log INFO "Build mode: Dynamic"
-    fi
-    log INFO "Timeout: ${BUILD_TIMEOUT}s per file"
-    
-    # Create directories
-    mkdir -p "$SITE_ROOT/bin"
-    mkdir -p "$SITE_ROOT/web"
-    mkdir -p "$SITE_ROOT/.build/temp"
-    
-    # Find all Swift files
-    local swift_files=()
-    while IFS= read -r -d '' file; do
-        # Skip Components.swift (it's included separately)
-        # Skip files in shared/ directories (they're included as components)
-        if [[ "$(basename "$file")" != "Components.swift" ]] && [[ "$file" != *"/shared/"* ]]; then
-            swift_files+=("$file")
+# Each successful build records the generated pair privately. If an author
+# replaced either file, preserve it rather than deleting it during cleanup.
+prune_routes() {
+    local entry route digest
+    find "$state" -type f -name '*.route' -print0 > "$work/records"
+    while IFS= read -r -d '' entry; do
+        route=${entry#"$state/"}
+        route=${route%.route}
+        if [[ -n $TARGET && "$route" != "$TARGET" ]]; then continue; fi
+        if [[ $CLEAN_BUILD == false && -f "$SITE_ROOT/src/$route.swift" ]]; then continue; fi
+        route_paths "$route"
+        read -r digest _ < "$record"
+        [[ $digest =~ ^[[:xdigit:]]{32}$ ]] || { log ERROR "Invalid record: $record"; exit 1; }
+        if [[ -f $marker && "$(cat "$marker")" == "$digest" ]]; then
+            rm -f "$marker"
         fi
-    done < <(find "$SITE_ROOT/src" -name "*.swift" -type f -print0 | sort -z)
-    
-    local total_files=${#swift_files[@]}
-    log INFO "Found $total_files Swift files to build"
-    
-    # Build statistics
-    local built=0
-    local skipped=0
-    local failed=0
-    
-    # Build each file
-    for file in "${swift_files[@]}"; do
-        if build_swift_file "$file"; then
-            ((++built))
-        else
-            ((++failed))
+        if [[ -f $binary && "$(checksum "$binary")" == "$digest" ]]; then
+            rm -f "$binary"
         fi
+        rm -f "$record"
+        log INFO "Removed generated route: $route"
+    done < "$work/records"
+}
+
+build_page() {
+    local src=$1 route=$2 dir digest signature old_signature status
+    local shared=() options=() command=()
+    route_paths "$route"
+    dir=${src%/*}
+    while :; do
+        shared+=("$dir/shared/"*.swift)
+        [[ "$dir" != "$SITE_ROOT/src" ]] || break
+        dir=${dir%/*}
     done
-    
-    # Clean up temp directory
-    rm -rf "$SITE_ROOT/.build/temp"
-    
-    # Summary
-    echo
-    log INFO "Build Summary:"
-    log INFO "  Total:   $total_files"
-    log INFO "  Built:   $built"
-    log INFO "  Failed:  $failed"
-    
-    if [ $failed -gt 0 ]; then
-        return 1
+    if [[ -f "$SITE_ROOT/src/Components.swift" ]]; then
+        shared+=("$SITE_ROOT/src/Components.swift")
+    fi
+
+    # Rebuild on changes to compiler options, framework, page or shared sources,
+    # including the removal of a shared file.
+    signature=$( { printf '%s\n' "$framework_id" "$STATIC_BUILD" "$RELEASE"; cksum "$src" "${shared[@]}"; } | cksum )
+    if [[ -f "$record" ]]; then
+        read -r digest old_signature < "$record"
+        if [[ ( -f "$marker" && "$(cat "$marker")" != "$digest" ) ||
+              ( -f "$binary" && "$(checksum "$binary")" != "$digest" ) ]]; then
+            log ERROR "Generated output was edited for $route. Move the edited file before rebuilding."
+            exit 1
+        fi
+        if [[ $FORCE_BUILD == false && "$signature" == "$old_signature" && -f "$marker" && -x "$binary" ]]; then
+            log INFO "  Up to date: $route.swift"
+            ((++skipped))
+            return
+        fi
+    elif [[ -f "$marker" && ! -e "$binary" ]]; then
+        # A copied web tree can retain generated markers without bin or .build.
+        if ! LC_ALL=C awk 'END {exit !(NR == 1 && length == 32 && /^[[:xdigit:]]+$/)}' "$marker"; then
+            log ERROR "Refusing to overwrite untracked output for $route"
+            exit 1
+        fi
+    elif [[ -e "$binary" ]]; then
+        # A pre-manifest build can be upgraded if its original pair matches.
+        if [[ ! -f "$binary" || ! -f "$marker" || "$(cat "$marker")" != "$(checksum "$binary")" ]]; then
+            log ERROR "Refusing to overwrite untracked output for $route"
+            exit 1
+        fi
+    fi
+    log INFO "  Building: $route.swift"
+    if [[ $STATIC_BUILD == true ]]; then options+=(-static-stdlib -static-executable); fi
+    if [[ $RELEASE == true ]]; then options+=(-O -whole-module-optimization); fi
+    # Use a distinct filename so a page like media.swift can coexist with Media.swift.
+    sed '/^import Swiftlets$/d' "$src" > "$work/SwiftletsRoutePage.swift"
+    command=("${timeout_cmd[@]}" swiftc -parse-as-library -module-name Swiftlets
+             "${options[@]}" "${framework[@]}" "${shared[@]}" "$work/SwiftletsRoutePage.swift" -o "$work/page")
+    log DEBUG "Build command: ${command[*]}"
+    if "${command[@]}" >"$work/compiler.log" 2>&1; then
+        if [[ $VERBOSE == true ]]; then cat "$work/compiler.log"; fi
     else
-        return 0
+        status=$?
+        if [[ $status == 124 ]]; then log ERROR "Build timeout after ${BUILD_TIMEOUT}s"; fi
+        log ERROR "Build failed: $route.swift"
+        cat "$work/compiler.log" >&2
+        ((++failed))
+        return
     fi
+    digest=$(checksum "$work/page")
+    printf '%s\n' "$digest" > "$work/marker"
+    printf '%s %s\n' "$digest" "$signature" > "$work/record"
+    mkdir -p "${binary%/*}" "${marker%/*}" "${record%/*}"
+    mv -f "$work/page" "$binary"
+    mv -f "$work/marker" "$marker"
+    mv -f "$work/record" "$record"
+    ((++built))
 }
 
-# Clean function
-clean_site() {
-    log INFO "Cleaning site: $SITE_ROOT"
-    
-    if [ -d "$SITE_ROOT/bin" ]; then
-        log INFO "Removing bin directory..."
-        rm -rf "$SITE_ROOT/bin"
-    fi
-    
-    if [ -d "$SITE_ROOT/web" ]; then
-        log INFO "Removing .webbin files..."
-        rm -f "$SITE_ROOT/web"/*.webbin
-    fi
-    
-    log INFO "Clean complete"
-}
-
-# Main execution
 main() {
     parse_args "$@"
-    
-    if [ "$CLEAN_BUILD" = true ]; then
-        clean_site
-        # If only --clean was specified without other build options, exit
-        if [ "$FORCE_BUILD" = false ] && [ "$VERBOSE" = false ]; then
-            exit 0
-        fi
+    shopt -s nullglob
+    state="$SITE_ROOT/.build/swiftlets-routes"
+    if [[ -L "$SITE_ROOT/.build" || -L "$state" ]]; then
+        log ERROR "Refusing a linked build directory"
+        exit 1
     fi
-    
-    build_site
+    mkdir -p "$state"
+    work=$(mktemp -d "$SITE_ROOT/.build/site.XXXXXXXX")
+    trap 'rm -rf "$work"' EXIT
+    prune_routes
+    if [[ $CLEAN_BUILD == true && $FORCE_BUILD == false ]]; then return; fi
+
+    local root="$SCRIPT_DIR/Sources/Swiftlets"
+    framework=("$root/Core/"*.swift "$root/HTML/"*/*.swift)
+    if [[ ${#framework[@]} == 0 ]]; then log ERROR "Missing framework at $root"; exit 1; fi
+    framework_id=$(cksum "$SCRIPT_DIR/build-site" "${framework[@]}" | cksum)
+    if [[ $STATIC_BUILD == true && $OS != linux ]]; then
+        log WARN "Ignoring --static outside Linux"
+        STATIC_BUILD=false
+    fi
+    timeout_cmd=()
+    for tool in gtimeout timeout; do
+        if command -v "$tool" >/dev/null 2>&1; then
+            timeout_cmd=("$tool" --foreground --kill-after=5 "$BUILD_TIMEOUT")
+            break
+        fi
+    done
+
+    log INFO "Building site: $SITE_ROOT"
+    mkdir -p "$SITE_ROOT/web" "$SITE_ROOT/bin"
+    built=0 skipped=0 failed=0
+    find "$SITE_ROOT/src" -type d -name shared -prune -o -type f -name '*.swift' ! -name Components.swift -print0 > "$work/pages"
+    while IFS= read -r -d '' file; do
+        route=${file#"$SITE_ROOT/src/"}
+        route=${route%.swift}
+        if [[ -n $TARGET && "$route" != "$TARGET" ]]; then continue; fi
+        build_page "$file" "$route"
+    done < "$work/pages"
+    if [[ -n $TARGET && $((built+skipped+failed)) == 0 ]]; then
+        log ERROR "No page found for $TARGET"
+        exit 1
+    fi
+    log INFO "Built: $built  Skipped: $skipped  Failed: $failed"
+    [[ $failed == 0 ]]
 }
 
-# Run main function
 main "$@"

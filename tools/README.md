@@ -4,6 +4,15 @@ This directory contains utility scripts for Swiftlets development and distributi
 
 ## Active Tools
 
+### `test-cli.sh`
+
+Run `./tools/test-cli.sh` to assemble a debug installation in a temporary folder
+and try the first-site workflow with Git, curl and Swift. To test without a
+checkout, copy the script and the complete [installation](../docs/guides/reference/cli.md)
+to a separate environment, then run `bash test-cli.sh "/path/to/Swiftlets Tools"`.
+The script relocates the tools, places a failing server on PATH, builds and serves
+both starter workflows on loopback, and checks nested routing, cleanup and shutdown.
+
 ### `test-server.sh`
 
 Run the HTTP regression suite locally after building the debug server.

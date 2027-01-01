@@ -43,3 +43,7 @@ jobs:
       - name: Server limits and cleanup suite
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ./tools/test-server-limits.sh
+
+      - name: CLI first-site regression suite
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./tools/test-cli.sh
