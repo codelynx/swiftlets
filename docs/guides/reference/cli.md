@@ -49,3 +49,48 @@ Put pages in `src/`. For example, `src/news/index.swift` serves `/news/`. Put sh
 Both build commands use `build-site`. The builder writes executables to `bin/`, route markers to `web/` and private records to `.build/swiftlets-routes/`. Run a full build after deleting or moving pages. Keep the build records so cleanup can identify the files it generated. To remove generated routes without rebuilding, run `build-site . --clean`.
 
 A matching binary and marker from the older builder can be adopted by rebuilding a page that still has source. If only the marker and source remain, the builder recognizes a single line of 32 hexadecimal characters as a generated marker and rebuilds the page. Review any older orphaned files manually. The builder leaves unrecorded files alone during cleanup.
+
+### Share a page layout
+
+Reserve `shared/` for reusable code. Put Swift files directly inside it. The builder also skips pages named `Components.swift` at any depth and includes the legacy `src/Components.swift` in every page. Editing a shared file makes every page in its scope eligible for recompilation, even if a particular page never calls it.
+
+For a common menu and footer, create `src/shared/SiteLayout.swift` as an ordinary component.
+
+```swift
+import Swiftlets
+
+struct SiteLayout<Content: HTMLElement>: HTMLComponent {
+    @HTMLBuilder var content: Content
+
+    var body: some HTMLElement {
+        Header {
+            Nav {
+                A(href: "/", "Home")
+                A(href: "/about", "About")
+            }
+        }
+        Main { content }
+        Footer { P("My Website") }
+    }
+}
+```
+
+Use the layout explicitly on each page that needs it. For example, save this as `src/about.swift` and wrap the home page’s heading and paragraph in the same way.
+
+```swift
+import Swiftlets
+
+@main
+struct AboutPage: SwiftletMain {
+    let title = "About"
+
+    var body: some HTMLElement {
+        SiteLayout {
+            H1("About")
+            P("Welcome to my website.")
+        }
+    }
+}
+```
+
+Run `swiftlets build` from the site directory to rebuild both pages. Each page executable renders its own menu, content and footer in a single process.
