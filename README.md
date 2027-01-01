@@ -128,4 +128,4 @@ Swiftlets is designed for page-based sites such as portfolios, blogs and documen
 
 From the Swiftlets checkout, run `swift build` and `swift test`. The [test scripts](tools/README.md) cover HTTP behavior, [route limits](docs/design/proposals/route-limits-and-cleanup.md) and the installed CLI. See the [changelog](CHANGELOG.md) for recent changes.
 
-Swiftlets is released under the MIT License. The project was inspired by [Ignite](https://github.com/twostraws/Ignite) by Paul Hudson.
+Swiftlets is released under the [MIT License](LICENSE). The project was inspired by [Ignite](https://github.com/twostraws/Ignite) by Paul Hudson.
