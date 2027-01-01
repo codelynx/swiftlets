@@ -39,23 +39,21 @@ public struct FormValue: Sendable {
     
     public var wrappedValue: String? {
         get {
-            guard let context = SwiftletContextKey.current,
-                  context.request.method == "POST",
-                  context.request.headers["Content-Type"]?.contains("application/x-www-form-urlencoded") ?? false,
-                  let bodyData = Foundation.Data(base64Encoded: context.request.body ?? ""),
-                  let bodyString = String(data: bodyData, encoding: .utf8) else {
+            guard let data = SwiftletContextKey.current?.request.postBody(for: "application/x-www-form-urlencoded"),
+                  let body = String(data: data, encoding: .utf8) else {
                 return defaultValue
             }
-            
-            let formData = bodyString.split(separator: "&").reduce(into: [String: String]()) { result, pair in
-                let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
-                if parts.count == 2 {
-                    result[parts[0].removingPercentEncoding ?? parts[0]] = 
-                        parts[1].removingPercentEncoding ?? parts[1]
-                }
+
+            // Replace raw plus signs before percent decoding so %2B stays a literal plus.
+            let form = body.replacingOccurrences(of: "+", with: " ")
+            for pair in form.split(separator: "&").reversed() {
+                let parts = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+                let name = String(parts[0])
+                guard (name.removingPercentEncoding ?? name) == key else { continue }
+                let value = parts.count == 2 ? String(parts[1]) : ""
+                return value.removingPercentEncoding ?? value
             }
-            
-            return formData[key] ?? defaultValue
+            return defaultValue
         }
     }
 }
@@ -73,14 +71,11 @@ public struct JSONBody<T: Decodable & Sendable>: Sendable {
     
     public var wrappedValue: T? {
         get {
-            guard let context = SwiftletContextKey.current,
-                  context.request.method == "POST",
-                  context.request.headers["Content-Type"]?.contains("application/json") ?? false,
-                  let bodyData = Foundation.Data(base64Encoded: context.request.body ?? "") else {
+            guard let data = SwiftletContextKey.current?.request.postBody(for: "application/json") else {
                 return defaultValue
             }
-            
-            return try? JSONDecoder().decode(T.self, from: bodyData)
+
+            return try? JSONDecoder().decode(T.self, from: data)
         }
     }
 }
@@ -101,13 +96,13 @@ public struct Cookie: Sendable {
     public var wrappedValue: String? {
         get {
             guard let context = SwiftletContextKey.current,
-                  let cookieHeader = context.request.headers["Cookie"] else {
+                  let cookieHeader = context.request.header("Cookie") else {
                 return defaultValue
             }
             
             let cookies = cookieHeader.split(separator: ";").reduce(into: [String: String]()) { result, cookie in
                 let trimmed = cookie.trimmingCharacters(in: CharacterSet.whitespaces)
-                let parts = trimmed.split(separator: "=", maxSplits: 1).map(String.init)
+                let parts = trimmed.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
                 if parts.count == 2 {
                     result[parts[0]] = parts[1]
                 }

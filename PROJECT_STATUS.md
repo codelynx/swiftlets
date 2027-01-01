@@ -111,7 +111,7 @@ Last Updated: June 8, 2025
 10. **Build Complexity Issues**: Some swiftlets with complex HTML structures cause compilation hangs
     - Swift type-checker limitations with deeply nested result builders
     - Workaround: break complex HTML into smaller functions (see `/docs/BUILD-TROUBLESHOOTING.md`)
-    - Function decomposition pattern documented in `/docs/troubleshooting-complex-expressions.md`
+    - Function decomposition pattern documented in `/docs/design/tech-notes/swift-compiler-complexity.md`
 
 ## Platform Support Matrix
 

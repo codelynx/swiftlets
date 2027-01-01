@@ -21,6 +21,7 @@ StartLimitBurst=5
 # Environment variables
 Environment="PATH=/usr/share/swift/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Environment="SWIFTLETS_ENV=production"
+Environment="SWIFTLETS_MAX_CHILDREN=16"
 
 # Logging
 StandardOutput=append:/var/log/swiftlets/access.log

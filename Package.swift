@@ -38,10 +38,13 @@ let package = Package(
             path: "Sources/Swiftlets"
         ),
         
+        .target(name: "RouteLauncher"),
+
         // Server executable
         .executableTarget(
             name: "SwiftletsServer",
             dependencies: [
+                .target(name: "RouteLauncher", condition: .when(platforms: [.linux])),
                 .product(name: "NIO", package: "swift-nio"),
                 .product(name: "NIOCore", package: "swift-nio"),
                 .product(name: "NIOPosix", package: "swift-nio"),

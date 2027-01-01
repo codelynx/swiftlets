@@ -2,7 +2,7 @@
 .build/
 *.xcodeproj
 *.xcworkspace
-Package.resolved
+*/**/Package.resolved
 .swiftpm/
 DerivedData/
 
@@ -71,3 +71,6 @@ docs-untracked/
 # Build directories that may contain secrets
 **/.build/
 **/build-cache/
+
+
+.untracked/

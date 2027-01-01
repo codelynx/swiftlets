@@ -6,6 +6,23 @@ public struct Request: Codable, Sendable {
     public let headers: [String: String]
     public let body: String?  // Base64 encoded body
     
+    /// Route metadata supplied by the server, absent in older request payloads.
+    public let context: SwiftletContextData?
+
+    /// Looks up an HTTP field without changing the original header spelling.
+    public func header(_ name: String) -> String? {
+        headers[name] ?? headers.first { $0.key.caseInsensitiveCompare(name) == .orderedSame }?.value
+    }
+
+    func postBody(for mediaType: String) -> Foundation.Data? {
+        guard method == "POST",
+              let contentType = header("Content-Type"),
+              let type = contentType.split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false).first,
+              type.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(mediaType) == .orderedSame,
+              let body else { return nil }
+        return Foundation.Data(base64Encoded: body)
+    }
+
     // Legacy properties for backward compatibility
     public var path: String { url }
     public var queryParameters: [String: String] {
@@ -16,11 +33,12 @@ public struct Request: Codable, Sendable {
         }
     }
     
-    public init(method: String, url: String, headers: [String: String] = [:], body: String? = nil) {
+    public init(method: String, url: String, headers: [String: String] = [:], body: String? = nil, context: SwiftletContextData? = nil) {
         self.method = method
         self.url = url
         self.headers = headers
         self.body = body
+        self.context = context
     }
     
     // Legacy init for backward compatibility
@@ -31,10 +49,8 @@ public struct Request: Codable, Sendable {
             components.queryItems = queryParameters.map { URLQueryItem(name: $0.key, value: $0.value) }
         }
         
-        self.method = method
-        self.url = components.string ?? path
-        self.headers = headers
-        self.body = body?.base64EncodedString()
+        self.init(method: method, url: components.string ?? path, headers: headers,
+                  body: body?.base64EncodedString(), context: context)
     }
 }
 

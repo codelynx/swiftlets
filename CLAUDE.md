@@ -23,7 +23,7 @@ Core development builds executables into platform-specific paths:
 
 Third-party SDKs provide pre-built executables in `sdk/{platform}/{architecture}/` format. During deployment, only the target platform binaries are used.
 
-See `/docs/swiftlet-architecture.md` for detailed architecture documentation.
+See `/docs/design/architecture/swiftlet-executable-model.md` for detailed architecture documentation.
 
 ## Current Status
 
@@ -35,14 +35,14 @@ See `TODO.md` for the current task list and priorities.
   - Declarative syntax with `@main` and `body` property
   - ResponseBuilder for setting cookies and headers
   - Complete backward compatibility with existing API
-  - See `/docs/SWIFTUI-API-IMPLEMENTATION.md` for complete documentation
-  - See `/docs/SWIFTUI-API-MIGRATION-GUIDE.md` for migration guide
+  - See `/docs/design/api/swiftui-style-implementation.md` for complete documentation
+  - See `/docs/design/api/swiftui-style-migration.md` for migration guide
   - See `/sites/test/swiftui-api-example/` for working examples
 - **Hierarchical Shared Components**: Fully implemented in the main build system
   - Components are discovered by walking up the directory tree
   - Automatic compilation with each swiftlet for code reuse
   - Example at `/sites/shared-test/` demonstrates the system
-  - See `/docs/shared-components-guide.md` for documentation
+  - See `/docs/guides/advanced/shared-components.md` for documentation
 - **Complete Documentation Site Modernization**: Fully modernized the official documentation website
   - All 8 main documentation pages converted to SwiftUI-style API
   - Modern responsive design with comprehensive CSS animations
@@ -68,13 +68,13 @@ See `TODO.md` for the current task list and priorities.
 - Allow mixing of different programming languages
 
 ## Key Documentation
-- `/docs/project-structure.md` - Modular structure for core and third-party development
-- `/docs/swiftlet-architecture.md` - Detailed explanation of the executable module system
-- `/docs/sites-organization.md` - Organization of sites for core, test, and third-party development
-- `/docs/html-elements-reference.md` - Complete reference of all implemented HTML elements
-- `/docs/shared-components-guide.md` - Guide to the hierarchical shared components system
-- `/docs/troubleshooting-complex-expressions.md` - Solutions for Swift type-checking issues
-- `/docs/SWIFTUI-API-IMPLEMENTATION.md` - SwiftUI-style API documentation
+- `/docs/design/architecture/project-organization.md` - Modular structure for core and third-party development
+- `/docs/design/architecture/swiftlet-executable-model.md` - Detailed explanation of the executable module system
+- `/docs/design/architecture/sites-directory-structure.md` - Organization of sites for core, test, and third-party development
+- `/docs/guides/reference/html-elements.md` - Complete reference of all implemented HTML elements
+- `/docs/guides/advanced/shared-components.md` - Guide to the hierarchical shared components system
+- `/docs/design/tech-notes/swift-compiler-complexity.md` - Solutions for Swift type-checking issues
+- `/docs/design/api/swiftui-style-implementation.md` - SwiftUI-style API documentation
 - `/docs/README.md` - Complete documentation index
 
 ## Website Documentation
@@ -122,13 +122,13 @@ Note: Historical documentation and POCs have been moved to `/docs/archive/` for 
 - **Resources & Storage** (in development):
   - SwiftletContext API for accessing resources (.res/) and storage (var/)
   - Hierarchical resource lookup system
-  - See `/docs/resources-programming-guide.md` for detailed documentation
+  - See `/docs/guides/advanced/resources-storage.md` for detailed documentation
   - Currently disabled in showcase due to build complexity issues
 
 ## Known Issues
 - Missing elements: Br, S, Dfn, Ruby, Wbr, ColGroup, Col, OptGroup
 - Naming conflicts: Files can't be named after framework modules (e.g., `lists.swift` conflicts with `Lists.swift`, `media.swift` conflicts with `Media.swift`)
-- **Expression complexity**: Complex HTML structures can cause "expression too complex" compiler errors or build hangs. See `/docs/troubleshooting-complex-expressions.md` for solutions.
+- **Expression complexity**: Complex HTML structures can cause "expression too complex" compiler errors or build hangs. See `/docs/design/tech-notes/swift-compiler-complexity.md` for solutions.
 - **Build issues with certain swiftlets**:
   - `resources-demo.swift` and `resources-storage.swift` have been temporarily disabled (renamed to `.bak`) due to compilation hangs
   - These files demonstrate the new Resources & Storage APIs but exceed Swift's type-checking complexity limits
@@ -174,7 +174,7 @@ Body {
 3. Identify the problematic file (usually the one with the most complex HTML)
 4. Apply function decomposition to break the HTML into smaller pieces
 
-See `/docs/troubleshooting-complex-expressions.md` for detailed patterns and examples.
+See `/docs/design/tech-notes/swift-compiler-complexity.md` for detailed patterns and examples.
 
 ## Sites
 - `/sites/swiftlets-site/` - **Official documentation and showcase site** (FULLY MODERNIZED)

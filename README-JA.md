@@ -403,18 +403,23 @@ struct LoginHandler: SwiftletMain {
 
 インタラクティブなドキュメントは[ショーケースサイト](http://localhost:8080/docs)でご覧いただけます。また、以下のリファレンスも参考にしてください：
 
-### コアドキュメント
-- [**CLIリファレンス**](docs/CLI.md) - 完全なCLIドキュメント
-- [**ルーティングガイド**](docs/ROUTING.md) - 高度なルーティングパターン
-- [**設定**](docs/CONFIGURATION.md) - サーバー設定
-- [**アーキテクチャ**](docs/swiftlet-architecture.md) - Swiftletsの仕組み
+### ユーザーガイド
+- [**はじめに**](docs/guides/getting-started/alice-story.md) - Aliceのストーリーチュートリアル
+- [**CLIリファレンス**](docs/guides/reference/cli.md) - 完全なCLIドキュメント
+- [**ルーティングガイド**](docs/guides/reference/routing.md) - 高度なルーティングパターン
+- [**設定**](docs/guides/reference/configuration.md) - サーバー設定
+- [**HTML DSLリファレンス**](docs/guides/reference/html-elements.md) - すべてのHTMLコンポーネント
+- [**デプロイメント**](docs/guides/deployment/) - AWS EC2、Docker、本番環境へのデプロイ
+- [**トラブルシューティング**](docs/guides/troubleshooting/build-errors.md) - ビルドエラーと解決策
 
-### SwiftUIスタイルAPI（新機能！）
-- [**SwiftUI API実装**](docs/SWIFTUI-API-IMPLEMENTATION.md) - 例を含む完全なガイド
-- [**SwiftUI APIリファレンス**](docs/SWIFTUI-API-REFERENCE.md) - すべてのプロパティラッパーとプロトコル
+### デザインドキュメント
+- [**アーキテクチャ**](docs/design/architecture/swiftlet-executable-model.md) - Swiftletsの仕組み
+- [**SwiftUI API実装**](docs/design/api/swiftui-style-implementation.md) - 例を含む完全なガイド
+- [**SwiftUI APIリファレンス**](docs/design/api/swiftui-style-reference.md) - すべてのプロパティラッパーとプロトコル
+- [**機能設計**](docs/design/features/) - 共有コンポーネント、静的バイナリ
+- [**技術ノート**](docs/design/tech-notes/) - Docker、EC2、静的リンク、Swiftコンパイラ
 
-### HTML DSL
-- [**HTML DSLリファレンス**](docs/html-elements-reference.md) - すべてのHTMLコンポーネント
+### プロジェクト計画
 - [**SDK配布**](docs/sdk-distribution-plan.md) - 将来のSDKパッケージング計画
 
 ## 🧪 例とショーケース
@@ -516,7 +521,7 @@ SwiftletsはMITライセンスの下でリリースされています。詳細�
 
 さらに詳しい情報：
 - ウェブガイド: `http://localhost:8080/docs/troubleshooting`（サイト起動後）
-- ドキュメント: [複雑な式のトラブルシューティング](docs/troubleshooting-complex-expressions.md)
+- ドキュメント: [複雑な式のトラブルシューティング](docs/design/tech-notes/swift-compiler-complexity.md)
 
 ## 🙏 謝辞
 

@@ -7,30 +7,30 @@ This document summarizes the documentation updates made to reflect recent code c
 ### 1. Platform Path Updates (darwin → macos)
 
 Updated binary paths from `bin/darwin/` to `bin/macos/` in:
-- `docs/project-structure.md` - Line 213
-- `docs/SITE-MANAGEMENT.md` - Line 60  
-- `docs/CONFIGURATION.md` - Lines 42 & 45
+- `docs/design/architecture/project-organization.md` - Line 213
+- `docs/guides/reference/site-management.md` - Line 60
+- `docs/guides/reference/configuration.md` - Lines 42 & 45
 
 ### 2. Request Format Updates
 
 Updated JSON request format from using `"path"` to `"url"` and removed `"queryParameters"` field:
 
-- `docs/routing-internals.md` - Updated request JSON example to show:
+- `docs/design/architecture/routing-system.md` - Updated request JSON example to show:
   - Changed `"path": "/sample/path/to/"` to `"url": "/sample/path/to/?name=John&page=2"`
   - Removed separate `"queryItems"` field
-  
-- `docs/swiftlet-architecture.md` - Line 196:
+
+- `docs/design/architecture/swiftlet-executable-model.md` - Line 196:
   - Changed `"path": "/api/users"` to `"url": "/api/users"`
   - Removed `"params": {}` field
-  
-- `docs/ROUTING.md` - Lines 132-137:
+
+- `docs/guides/reference/routing.md` - Lines 132-137:
   - Changed `"path": "/hello"` to `"url": "/hello?name=World"`
   - Removed `"queryParameters"` field
 
 ### 3. Files Reviewed (No Changes Needed)
 
-- `docs/SWIFTUI-API-MIGRATION-GUIDE.md` - References to `queryParameters` are correct as they refer to the computed property on the Request struct
-- `docs/SWIFTUI-API-PARAMETER-PASSING.md` - Contains outdated conceptual information but doesn't affect current implementation
+- `docs/design/api/swiftui-style-migration.md` - References to `queryParameters` are correct as they refer to the computed property on the Request struct
+- Legacy SWIFTUI-API-PARAMETER-PASSING.md has been moved to archive
 
 ## Key Points
 
