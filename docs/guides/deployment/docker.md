@@ -1,5 +1,8 @@
 # Docker Container Deployment for Swiftlets
 
+> [!WARNING]
+> Deployment is on hold for v0.3.0. This guide is historical and hasn't been validated with the current release.
+
 This guide covers deploying Swiftlets using Docker containers, providing a consistent and portable deployment solution.
 
 ## Overview
@@ -419,7 +422,7 @@ curl http://localhost:8080/health
 
 ## References
 
-- [Dockerfile.static](../deploy/docker/Dockerfile.static) - Production Dockerfile
-- [Build Script](../deploy/docker/build-optimized-container.sh) - Build helper
-- [EC2 Deployment](./aws-ec2-deployment.md) - EC2-specific guide
-- [Deployment Overview](./deployment-overview.md) - All deployment options
+- [Dockerfile.static](../../../deploy/docker/Dockerfile.static) - Production Dockerfile
+- [Build Script](../../../deploy/docker/build-optimized-container.sh) - Build helper
+- [EC2 Deployment](./aws-ec2.md) - EC2-specific guide
+- [Deployment Overview](./README.md) - All deployment options

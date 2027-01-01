@@ -12,7 +12,7 @@ Documents will be moved here during Phase 2 of the reorganization:
 
 ## Recommended Learning Path
 
-1. **New to Swiftlets?** Start with the [workshop](../../workshops/build-your-portfolio/)
+1. **New to Swiftlets?** Start with the [v0.3.0 quick start](../../../README.md#get-started)
 2. **Follow along** with Alice's story for a narrative introduction
 3. **Read** this quick start guide for essential concepts
 4. **Explore** the [reference documentation](../reference/) for detailed information

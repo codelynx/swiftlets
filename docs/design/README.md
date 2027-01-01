@@ -118,10 +118,10 @@ Swiftlets follows these core principles:
 2. **Type Safety**: Leverage Swift's type system for safety
 3. **Familiar Patterns**: Use SwiftUI-like syntax iOS developers know
 4. **Isolation**: Each route is independent (process-per-route)
-5. **Hot Reload**: Fast iteration without server restarts
+5. **Local iteration**: Rebuild Swift pages and refresh the browser without restarting the server
 6. **Cross-Platform**: Work on macOS and Linux identically
 
-See [architecture/design-principles.md](architecture/design-principles.md) for details.
+See [the project mission](../mission.md) for details.
 
 ---
 
@@ -219,7 +219,7 @@ Links to related documents
 
 **Feature Developers**:
 1. Check [features/](features/) for similar features
-2. Read [proposals/TEMPLATE.md](proposals/TEMPLATE.md) for RFC format
+2. Read the [proposal process](proposals/README.md#proposal-process)
 3. Review [api/](api/) for API extension guidelines
 
 **Maintainers**:

@@ -4,7 +4,7 @@
 
 **Build a website in Swift, one page at a time.** Put a page in `src/hello.swift` and visit `/hello`. Write HTML with Swift expressions, use ordinary `if` and `for` statements, and share a menu across pages with a Swift component.
 
-[Get started](#get-started) · [CLI guide](docs/guides/reference/cli.md) · [Release notes](https://github.com/codelynx/swiftlets/releases/tag/v0.3.0) · [Our mission](docs/mission.md)
+[日本語](README-JA.md) · [Get started](#get-started) · [CLI guide](docs/guides/reference/cli.md) · [Release notes](https://github.com/codelynx/swiftlets/releases/tag/v0.3.0) · [Our mission](docs/mission.md)
 
 ## A complete home page
 
@@ -128,4 +128,4 @@ Swiftlets is designed for page-based sites such as portfolios, blogs and documen
 
 From the Swiftlets checkout, run `swift build` and `swift test`. The [test scripts](tools/README.md) cover HTTP behavior, [route limits](docs/design/proposals/route-limits-and-cleanup.md) and the installed CLI. See the [changelog](CHANGELOG.md) for recent changes.
 
-Swiftlets is released under the MIT License. The project was inspired by [Ignite](https://github.com/twostraws/Ignite) by Paul Hudson.
+Swiftlets is released under the [MIT License](LICENSE). The project was inspired by [Ignite](https://github.com/twostraws/Ignite) by Paul Hudson.

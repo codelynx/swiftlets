@@ -30,7 +30,7 @@ All Swiftlets users encountering problems during development, testing, or deploy
 ## Related Documentation
 
 - [Technical Notes](../../design/tech-notes/) - In-depth technical details
-- [Build System](../../design/tech-notes/build-system-internals.md) - How builds work
+- [Build System](../../../README.md#how-a-file-becomes-a-page) - How builds work
 - [Configuration](../reference/configuration.md) - Configuration reference
 
 ## For More Information

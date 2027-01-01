@@ -1,13 +1,16 @@
 # Swiftlets Deployment Options
 
+> [!WARNING]
+> Deployment is on hold for v0.3.0. This guide is historical and hasn't been validated with the current release.
+
 This directory contains deployment configurations for various platforms and services.
 
 ## Available Deployment Methods
 
-### 1. 🐳 Docker Container Deployment (Recommended)
+### 1. 🐳 Docker Container Deployment
 **Location**: `docker/`
 
-Production-ready Docker deployment with optimized images:
+The earlier Docker setup used optimized images.
 - **Optimized Build** - Uses Swift slim runtime (433MB)
 - **Multi-stage Builds** - Smaller, secure images
 - **Platform Support** - ARM64 and AMD64
@@ -108,9 +111,7 @@ Run Swiftlets as serverless functions using AWS Lambda runtime.
 
 ## CI/CD Integration
 
-GitHub Actions workflows available:
-
-- EC2: `.github/workflows/deploy-ec2.yml` - Automated EC2 deployment
+- EC2: `.github/workflows/deploy-ec2.yml` - Disabled and manual-only. The build targets x86_64 while the documented host uses ARM64.
 - Container & Lambda: Can be added using the provided scripts as templates
 
 ## Security Considerations
@@ -127,7 +128,7 @@ GitHub Actions workflows available:
 
 ## Getting Started
 
-📖 **New to Swiftlets?** Follow [Alice's Journey](../docs/alice-story-getting-started.md) - a beginner-friendly narrative guide that walks you through building and deploying your first Swiftlets site.
+To run a site locally, follow the [v0.3.0 quick start](../README.md#get-started).
 
 ## Support
 
