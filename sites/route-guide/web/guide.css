@@ -1,0 +1,51 @@
+:root {
+    color: #142f2b;
+    background: #faf9f3;
+    font: 17px/1.55 system-ui, sans-serif;
+    --accent: #a83a16;
+    --rule: #c8d1c8;
+}
+* { box-sizing: border-box }
+body { margin: 0 auto; width: min(92%, 960px) }
+header, nav, form div { display: flex; gap: 1rem; align-items: center }
+header {
+    justify-content: space-between;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: .9rem;
+}
+a { color: var(--accent); text-underline-offset: .22em }
+a:hover { text-decoration-thickness: 3px }
+header a:first-child { color: inherit; font-weight: 750; text-decoration: none }
+header a:first-child::before { content: "↳"; color: var(--accent); margin-right: .5rem }
+main { max-width: 760px; margin: clamp(2rem, 6vw, 4rem) auto }
+h1 { margin: 0; font: 500 clamp(2.6rem, 6vw, 4.25rem)/1.04 Georgia, serif; letter-spacing: -.055em }
+h1 + p { color: #465e56; margin: 1rem 0 2rem }
+label, h2, nav span {
+    display: block;
+    font-size: .78rem;
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+form div { gap: .5rem; margin: .5rem 0 1rem }
+input, button { border-radius: .45rem; padding: .85rem 1rem; font: inherit }
+input { min-width: 0; flex: 1; border: 1px solid #6b8179; font-family: monospace; color: inherit }
+button { background: #a83a16; color: white; border: none; font-weight: 650; cursor: pointer }
+button:hover { background: #812807 }
+nav { flex-wrap: wrap; font: .9rem monospace; gap: .85rem }
+nav span { font-family: system-ui, sans-serif }
+section { background: #143c34; color: #faf9f3; margin-top: 2rem; padding: clamp(1.25rem, 4vw, 2rem); border-radius: .65rem }
+section h2 { color: #c8e6ba; margin: 0 0 .9rem }
+code { display: block; font: clamp(1rem, 3.2vw, 1.45rem)/1.6 monospace; overflow-wrap: anywhere }
+code::before { content: "↳ "; color: #ffc192 }
+section p { font-size: .94rem; margin-bottom: 0 }
+article h2 { margin: 1.7rem 0 .4rem; color: var(--accent) }
+article p { margin: 0 }
+article { border-block: 1px solid var(--rule); padding-bottom: 1.7rem; margin-bottom: 1.6rem }
+@media (max-width: 520px) {
+    form div { flex-direction: column; align-items: stretch }
+    header { font-size: .78rem }
+    header a:last-child { text-align: right }
+    nav span { width: 100% }
+}
