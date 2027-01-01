@@ -4,6 +4,8 @@ published: false
 tags: swift, webdev, tutorial, beginners
 ---
 
+> **[Swiftlets on GitHub](https://github.com/codelynx/swiftlets)** · [Quick start](https://github.com/codelynx/swiftlets#get-started)
+
 **Have you ever wondered what it would be like to build a website in Swift, using a DSL that feels like SwiftUI?**
 
 Picture a page with a heading, a few paragraphs and a list of recent articles. You could write the heading as `H1("Recent articles")`, use a Swift `for` loop to list the articles and put the navigation menu in a reusable `SiteHeader()` component.
@@ -498,3 +500,14 @@ For `/hello`, Swiftlets starts `bin/hello`. For `/site.css`, it reads the file d
 A journal is a good test for this idea. An article can live at `src/articles/first.swift`, share a menu and have a URL you can predict. For a static page whose content stays the same, serving an HTML file directly costs less. If you expect sustained high traffic or long-lived chat connections, account for the cost of starting a process per dynamic request.
 
 For a small site, the question I keep coming back to is much simpler. If I want to add an About page, how much of the application do I need to understand? Create `src/about/index.swift` with the shared layout, add a link to `/about/` in the menu and rebuild. That’s the experience I wanted when I started Swiftlets.
+
+---
+
+## Source code and test environments
+
+**[GitHub · codelynx/swiftlets](https://github.com/codelynx/swiftlets)** · [Tutorial revision `f07f675`](https://github.com/codelynx/swiftlets/tree/f07f6757e332c962914f5a1f4ff8c77b7023f85d)
+
+To follow along, you’ll need Swift 6 or later and Git. [Swiftlets CI passed on both platforms](https://github.com/codelynx/swiftlets/actions/runs/53101075908) at this revision.
+
+- macOS 15.8.3 (arm64) · Swift 6.1.2
+- Ubuntu 24.04.5 (x86_64) · Swift 6.4.3
