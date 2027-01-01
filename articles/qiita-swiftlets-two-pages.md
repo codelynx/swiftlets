@@ -1,5 +1,7 @@
 # HTMLファイルを書くように、SwiftでWebサイトを構築
 
+> **[GitHub で Swiftlets を見る](https://github.com/codelynx/swiftlets)** · [日本語 README](https://github.com/codelynx/swiftlets/blob/main/README-JA.md)
+
 **SwiftUIのような書き方で、WebサイトもSwiftで作れたらいいのに、と思ったことはありませんか？**
 
 たとえば、ブログの新着記事を一覧にするページ。見出しは `H1("新着記事")` と書いて、記事の一覧はSwiftの `for` 文で並べる。どのページにも出てくるメニューは `SiteHeader()` という部品にしておく。そんなふうに、HTMLの構造をSwiftのDSLで書けたら、ちょっと楽しそうです。
@@ -510,3 +512,14 @@ flowchart TD
 まず試したいのは、個人サイトや技術ブログのように、1ページずつ増やしていくサイトです。たとえば、最初の記事は `src/articles/first.swift` に置く。記事が増えたら、記事専用のレイアウトを作る。そんなふうに、サイトが育つにつれてフォルダの中身も少しずつ増えていきます。
 
 さて、冒頭で例に挙げた「このサイトについて」を追加するには、どこに何を書けばいいでしょうか。`src/about/index.swift` を1枚作り、共通メニューに `/about/` へのリンクを1つ足す。Swiftletsで目指しているのは、そのくらい手軽にWebサイトを作れることです。
+
+---
+
+## ソースコードと動作環境
+
+**[GitHub · codelynx/swiftlets](https://github.com/codelynx/swiftlets)** · [この記事で使った版（`f07f675`）](https://github.com/codelynx/swiftlets/tree/f07f6757e332c962914f5a1f4ff8c77b7023f85d)
+
+手元で試すには Swift 6 以降と Git が必要です。以下の環境で、記事と同じ版の [Swiftlets の自動テスト](https://github.com/codelynx/swiftlets/actions/runs/53101075908) がすべて通りました。
+
+- macOS 15.8.3 (arm64) · Swift 6.1.2
+- Ubuntu 24.04.5 (x86_64) · Swift 6.4.3

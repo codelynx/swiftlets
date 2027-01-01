@@ -1,95 +1,40 @@
-# Swiftlets Documentation
+# Swiftlets documentation
 
-Welcome to the Swiftlets documentation! This documentation is organized into two main sections:
+**[Build your first Swiftlets site](guides/getting-started/README.md)** · [日本語で始める](../README-JA.md) · [Project mission](mission.md)
 
-- **[Design Documentation](design/)** - Architecture, feature designs, API design, technical notes, and proposals for contributors and maintainers
-- **[User Guides](guides/)** - Getting started, reference documentation, advanced topics, deployment, and troubleshooting for users
+Put `about.swift` in `src/` and visit `/about`. Swiftlets compiles each page into a program and runs it when a request arrives. The first-site guide takes you from an empty directory to two linked pages on macOS or Linux.
 
-## Quick Navigation
+## Build a website
 
-**For Beginners:**
-- Start with [Workshops](workshops/) → [Getting Started Guide](guides/getting-started/alice-story.md)
+| I want to… | Start here |
+| --- | --- |
+| Install the tools or look up a command | [CLI installation](guides/reference/cli.md#install) · [Command reference](guides/reference/cli.md#commands) |
+| Make a page respond to a visitor | [Read a name from the URL](../README.md#add-a-page-that-responds-to-a-request) |
+| Reuse a menu, footer or CSS | [Shared layout](guides/reference/cli.md#share-a-page-layout) · [Shared stylesheets](guides/reference/cli.md#share-stylesheets) |
+| Choose a filename for a URL | [How a file becomes a page](../README.md#how-a-file-becomes-a-page) · [Run the Route Guide](../sites/route-guide/README.md) |
 
-**For Users:**
-- [Reference Documentation](guides/reference/) - CLI, configuration, routing, HTML elements
-- [Deployment Guides](guides/deployment/) - Docker, EC2, production
-- [Troubleshooting](guides/troubleshooting/) - Common issues and solutions
+## Learn from examples
 
-**For Contributors:**
-- [Architecture](design/architecture/) - System design and principles
-- [Feature Designs](design/features/) - Implementation details
-- [API Design](design/api/) - SwiftUI-style API documentation
+- [English tutorial on DEV](https://dev.to/codelynx/swiftlets-what-if-your-website-were-built-with-swift-89j) · [日本語チュートリアル（Qiita）](https://qiita.com/codelynx/items/6c75aa2f37febaa4f53b). Build a greeting form and follow a request through the server. The tutorials pin an earlier revision.
+- [Personal site journal](journals/personal-site.md). See how a five-page site handles shared navigation and form validation.
 
-**For Maintainers:**
-- [Tech Notes](design/tech-notes/) - Deep technical knowledge
-- [Proposals](design/proposals/) - Feature RFCs
-- [Project Plans](plans/) - Planning documents
+## Look up a topic
 
----
+For v0.3.0, use the [CLI guide](guides/reference/cli.md) for commands and file locations. Some older references below use checkout scripts or earlier APIs. In particular, page programs belong in `bin/`, outside the public `web/` directory.
 
-## Getting Started
+| Topic | Reading |
+| --- | --- |
+| Pages and assets | [Site files](guides/reference/cli.md#site-files) · [Static files](guides/reference/static-files.md) |
+| Page content | [HTML elements](guides/reference/html-elements.md) · [Resources and storage](guides/advanced/resources-storage.md) |
+| Build problems | [Troubleshooting](guides/troubleshooting/build-errors.md) · [Complex Swift expressions](design/tech-notes/swift-compiler-complexity.md) |
+| Framework internals | [Design notes](design/README.md) · [Proposals](design/proposals/README.md) · [Project audit](project-audit-2026-12-31.md) |
 
-- **[Alice's Story: Getting Started Guide](guides/getting-started/alice-story.md)** - A beginner-friendly narrative guide to building and deploying your first Swiftlets site
+## Returning to the project
 
-## Core Documentation
+Read the [handover](PROJECT-HANDOVER.md) for the build and test commands, architecture decisions and deployment hold. The [backlog](../TODO.md) lists open work and the [documentation audit](documentation-audit-2027-01-01.md) records the original findings.
 
-- **[Project Structure](design/architecture/project-organization.md)** - Complete guide to the project layout and organization
-- **[Architecture](design/architecture/swiftlet-executable-model.md)** - How Swiftlets works internally
-- **[Configuration](guides/reference/configuration.md)** - Server configuration and environment variables
-- **[CLI Reference](guides/reference/cli.md)** - Command-line interface documentation
-- **[Routing](guides/reference/routing.md)** - How routing works in Swiftlets
-- **[Routing Internals](design/architecture/routing-system.md)** - Technical details of the routing system
-- **[Static Files](guides/reference/static-files.md)** - Static file serving capabilities and configuration
-- **[Site Management](guides/reference/site-management.md)** - Managing Swiftlets sites
+## Older material
 
-## SwiftUI-Style API
+[Workshops](workshops/README.md), [Alice’s walkthrough](guides/getting-started/alice-story.md) and [archived experiments](archive/README.md) preserve earlier approaches. Check commands against the [CLI guide](guides/reference/cli.md) before using them.
 
-- **[SwiftUI API Implementation](design/api/swiftui-style-implementation.md)** - Complete guide to the SwiftUI-inspired API with property wrappers
-- **[SwiftUI API Reference](design/api/swiftui-style-reference.md)** - API reference for all protocols, property wrappers, and types
-- **[SwiftUI API Migration Guide](design/api/swiftui-style-migration.md)** - How to migrate from traditional to SwiftUI-style API
-- **[SwiftUI API Summary](design/api/swiftui-style-summary.md)** - Quick overview of the new API
-- **[Final Review](design/api/swiftui-style-review.md)** - Comprehensive review of implementation and known issues
-
-## Shared Components
-
-- **[Shared Components Guide](guides/advanced/shared-components.md)** - How to use the hierarchical shared components system
-- **[Shared Components Design](design/features/shared-components-design.md)** - Design documentation for shared components
-- **[Hierarchical Components](design/features/shared-components-hierarchy.md)** - Understanding the hierarchical component system
-- **[File-Based Components](design/features/shared-components-file-based.md)** - File-based discovery approach
-
-## Development Guides
-
-- **[HTML Elements Reference](guides/reference/html-elements.md)** - Complete list of HTML elements and modifiers
-- **[Sites Organization](design/architecture/sites-directory-structure.md)** - How to structure sites
-- **[Resources & Storage](guides/advanced/resources-storage.md)** - SwiftletContext API for resources and storage (in development)
-- **[Resources Proposal](design/proposals/resources-storage-api.md)** - Original resources & storage proposal
-
-## Deployment
-
-- **[Deployment Overview](guides/deployment/README.md)** - Comprehensive guide to all deployment options
-- **[Docker Container Deployment](guides/deployment/docker.md)** - Production deployment with Docker
-- **[AWS EC2 Deployment](guides/deployment/aws-ec2.md)** - Traditional server deployment on EC2
-- **[Production Deployment](guides/deployment/production.md)** - Production deployment checklist
-- **[Deployment Scripts](../deploy/README.md)** - Ready-to-use deployment scripts
-
-## Troubleshooting
-
-- **[Build Troubleshooting](guides/troubleshooting/build-errors.md)** - Solutions for common build issues
-- **[Complex Expressions](design/tech-notes/swift-compiler-complexity.md)** - Handling Swift compiler limitations
-
-## Documentation Management
-
-- **[Documentation Plan](DOCUMENTATION-PLAN.md)** - Future documentation structure
-- **[Documentation Updates](DOCUMENTATION-UPDATES.md)** - Recent documentation changes
-
-## Archived Documentation
-
-Historical and reference documentation has been organized into the `archive/` directory:
-
-- `archive/poc/` - Proof of concept documents
-- `archive/implementation-plans/` - Completed implementation plans
-- `archive/webbin/` - Old webbin routing system documentation
-- `archive/swiftui-api-history/` - SwiftUI API design evolution
-- `archive/shared-components-poc/` - Shared components POC explorations
-
-The `obsolete/` directory contains older design documents that predate the archive system.
+Public deployment is on hold. The [deployment notes](guides/deployment/README.md) describe earlier setups and still need verification.
