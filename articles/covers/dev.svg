@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="504" viewBox="0 0 1200 504">
+<title>Swiftlets: What if your website were built with Swift?</title>
+<defs>
+<pattern id="dots" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#beb9a9"/></pattern>
+<linearGradient id="flame" x2=".7" y2="1"><stop stop-color="#ffab42"/><stop offset="1" stop-color="#fa4522"/></linearGradient>
+<linearGradient id="paper" x2=".8" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#f6f2e7"/></linearGradient>
+</defs>
+<rect width="1200" height="504" fill="url(#paper)"/>
+<g transform="translate(0 0)">
+<path d="M699 0H1200V504H699Z" fill="url(#dots)" opacity=".52"/>
+<g fill="none" stroke="#ded7c5"><circle cx="974" cy="261" r="206"/><circle cx="974" cy="261" r="246"/></g>
+<g fill="#122c35" font-family="Avenir Next,Arial,sans-serif">
+<g transform="translate(72 74)">
+<path d="M14 3L1 16 14 29M40 3L53 16 40 29M32 0L22 32" fill="none" stroke="#ec4a23" stroke-width="5" stroke-linejoin="round"/>
+<text x="68" y="28" font-weight="700" font-size="35" letter-spacing="-1">Swiftlets</text></g>
+<g font-family="Helvetica Neue,Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-3">
+<text x="68" y="212">What if your</text>
+<text x="68" y="296">website were</text>
+<text x="68" y="380">built with <tspan fill="#df421c">Swift?</tspan></text></g>
+</g>
+<g transform="translate(701 190) rotate(-5 190 123)">
+<rect x="10" y="14" width="387" height="236" rx="17" fill="#b5bdab" opacity=".52"/>
+<rect width="387" height="236" rx="17" fill="#122e38"/>
+<path d="M0 49H387" stroke="#48616a"/>
+<g fill="#8ca8ac"><circle cx="24" cy="25" r="5"/><circle cx="42" cy="25" r="5"/><circle cx="60" cy="25" r="5"/></g>
+<g font-family="Menlo,monospace"><text x="79" y="31" font-size="17" fill="#f9f6eb">index.swift</text>
+<g font-size="24" fill="#fffdf7"><text x="30" y="101"><tspan fill="#ff996f">Main</tspan> {</text>
+<text x="57" y="147"><tspan fill="#ff996f">H1</tspan>(<tspan fill="#a4e8d1">"Hello, World!"</tspan>)</text>
+<text x="30" y="193">}</text></g></g></g>
+<g transform="translate(798 24) scale(.88)">
+<path d="M207 146L159 34 254 110 290 154Z" fill="#e14520"/>
+<path d="M207 146L159 34 218 103Z" fill="#ff9755"/>
+<path d="M116 217L198 151 281 104 349 91 382 109 334 120 284 174 213 193Z" fill="url(#flame)"/>
+<path d="M116 217L210 170 284 174 213 193Z" fill="#d9371e"/>
+<path d="M209 171L97 115 0 12 168 75 284 174Z" fill="url(#flame)"/>
+<path d="M0 12L168 75 284 174Z" fill="#ffba58"/>
+<path d="M0 12L209 171 97 115Z" fill="#f4672c"/>
+<path d="M209 171L64 180 169 195Z" fill="#ff8541"/>
+<path d="M284 174L349 91 334 120Z" fill="#ed3e1c"/>
+<path d="M349 91L382 109 337 107Z" fill="#932d20"/>
+<path d="M168 75L284 174 209 171Z" fill="#f95525"/>
+</g>
+</g></svg>
