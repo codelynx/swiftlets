@@ -5,7 +5,7 @@ set -e
 
 # Configuration
 PACKAGE_NAME="swiftlets"
-VERSION="0.1.0"
+VERSION="0.3.0"
 MAINTAINER="Swiftlets Team <team@swiftlets.org>"
 DESCRIPTION="Modern Swift web framework with executable-per-route architecture"
 HOMEPAGE="https://github.com/codelynx/swiftlets"

@@ -19,6 +19,13 @@ else
     cp -R "$1" "$root/install"
 fi
 mv "$root/install" "$root/Swiftlets Tools"
+for tool in swiftlets swiftlets-server; do
+    version=$("$root/Swiftlets Tools/$tool" --version)
+    if [[ "$version" != "0.3.0" ]]; then
+        echo "Expected $tool 0.3.0, got $version" >&2
+        exit 1
+    fi
+done
 mkdir "$root/fake" "$root/My Sites"
 export PATH="$root/fake:$root/Swiftlets Tools:$PATH"
 export TRAP_FILE="$root/wrong-server"

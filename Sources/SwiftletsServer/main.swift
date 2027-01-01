@@ -458,7 +458,7 @@ struct SwiftletsServer: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "swiftlets-server",
         abstract: "Swiftlets web server with file-based routing",
-        version: "1.0.0"
+        version: "0.3.0"
     )
     
     @Argument(help: "Site root directory containing web/ and bin/ subdirectories")
