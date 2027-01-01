@@ -29,6 +29,10 @@ For v0.3.0, use the [CLI guide](guides/reference/cli.md) for commands and file l
 | Build problems | [Troubleshooting](guides/troubleshooting/build-errors.md) · [Complex Swift expressions](design/tech-notes/swift-compiler-complexity.md) |
 | Framework internals | [Design notes](design/README.md) · [Proposals](design/proposals/README.md) · [Project audit](project-audit-2026-12-31.md) |
 
+## Returning to the project
+
+Read the [handover](PROJECT-HANDOVER.md) for the build and test commands, architecture decisions and deployment hold. The [backlog](../TODO.md) lists open work and the [documentation audit](documentation-audit-2027-01-01.md) records the original findings.
+
 ## Older material
 
 [Workshops](workshops/README.md), [Alice’s walkthrough](guides/getting-started/alice-story.md) and [archived experiments](archive/README.md) preserve earlier approaches. Check commands against the [CLI guide](guides/reference/cli.md) before using them.
