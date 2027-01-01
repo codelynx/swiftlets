@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <signal.h>
+#include <sys/resource.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -22,6 +23,15 @@ pid_t route_launch(const char *path, const char *directory, char *const env[],
     pid_t pid = fork();
     if (pid < 0) return -1;
     if (pid == 0) {
+        // Give the server's event loops CPU headroom, like nice -n 10.
+        // Linux's raw getpriority syscall returns 20 minus the nice value.
+        long raw = syscall(SYS_getpriority, PRIO_PROCESS, 0);
+        if (raw < 1) _exit(126);
+        long child_nice = (20 - raw) + 10;
+        if (child_nice > 19) child_nice = 19;
+        if (syscall(SYS_setpriority, PRIO_PROCESS, 0, child_nice) < 0) {
+            _exit(126);
+        }
         if (signal(SIGPIPE, SIG_DFL) == SIG_ERR || setpgid(0, 0) || chdir(directory) ||
             dup2(input, 0) < 0 || dup2(output, 1) < 0 || dup2(diagnostics, 2) < 0) {
             _exit(126);

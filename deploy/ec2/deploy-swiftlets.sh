@@ -107,6 +107,7 @@ After=network.target
 Type=simple
 User=ubuntu
 WorkingDirectory=/opt/swiftlets
+Environment="SWIFTLETS_MAX_CHILDREN=16"
 Environment="PATH=/usr/share/swift/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 ExecStart=/opt/swiftlets/run-site sites/$SITE_NAME --host 0.0.0.0 --port 8080
 Restart=always

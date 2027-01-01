@@ -110,6 +110,20 @@ fetch "$base/signal" > response
 echo "Child SIGPIPE disposition: $(cat response)"
 grep -qx default response
 
+if [[ $(uname -s) == Linux ]]; then
+    # Linux routes inherit the server's nice value plus 10, capped at 19.
+    touch web/priority.webbin
+    printf '#!/bin/sh\nexec nice\n' > bin/priority
+    chmod +x bin/priority
+    parent=$(ps -o ni= -p "$pid" | tr -d ' ')
+    expected=$((parent + 10))
+    if ((expected > 19)); then expected=19; fi
+    child=$(fetch "$base/priority")
+    echo "Nice values: server=$parent route=$child"
+    test "$child" = "$expected"
+    test "$(ps -o ni= -p "$pid" | tr -d ' ')" = "$parent"
+fi
+
 fetch -c cookies "$base/contact?set-theme=dark" > response
 fetch -b cookies "$base/contact" > response
 grep -Fq 'Current theme: dark' response

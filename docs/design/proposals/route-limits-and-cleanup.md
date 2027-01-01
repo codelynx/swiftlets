@@ -18,6 +18,8 @@ The detached-child test exposed an additional Linux constraint. A descendant inh
 
 ## Policy
 
+On Linux, route children run at a nice value 10 higher than the server's (capped at 19) to give the HTTP event loops more CPU time. The two-vCPU EC2 systemd service sets `SWIFTLETS_MAX_CHILDREN=16`. The server default remains 32.
+
 Limits are inclusive. Configure only the first three settings through the server environment. Reject invalid, nonpositive or overflowing values at startup. Keep the remaining settings fixed.
 
 | Environment variable or constant | Default | On excess |
