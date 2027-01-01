@@ -1,5 +1,9 @@
 # SwiftでWebアプリケーションを開発する！Swiftletsフレームワーク入門
 
+> **追記（2027年1月）**　Swiftletsで2ページのサイトを作りながら、URLとSwiftファイルの対応や、共通メニューの作り方を紹介する新しい記事を公開しました。
+>
+> [日本語で読む（Qiita）](https://qiita.com/codelynx/items/6c75aa2f37febaa4f53b) ｜ [英語で読む（DEV Community）](https://dev.to/codelynx/swiftlets-what-if-your-website-were-built-with-swift-89j)
+
 ## 背景
 
 Paul Hudson氏が2024年にSwiftベースでWeb開発が可能となるIgniteを発表しました。SwiftのDSL機能を利用して、SwiftのプログラムでHTMLを書く感覚のDSLで、Webサイトが構築できる画期的な内容でした。ところが、実際にIgniteでWeb開発しようとすると、一つ問題となる事があります。それは、Igniteが動的なWebサイト構築をサポートしていない点でした。これは、つまり動的なサイトが一般的な現在では、利用できないという致命的な問題でした。
