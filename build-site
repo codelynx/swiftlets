@@ -323,10 +323,10 @@ build_page() {
     fi
     log INFO "  Building: $route.swift"
     if [[ $STATIC_BUILD == true ]]; then options+=(-static-stdlib -static-executable); fi
-    if [[ $RELEASE == true ]]; then options+=(-O -whole-module-optimization); fi
+    if [[ $RELEASE == true ]]; then options+=(-O); fi
     # Use a distinct filename so a page like media.swift can coexist with Media.swift.
     sed '/^import Swiftlets$/d' "$src" > "$work/SwiftletsRoutePage.swift"
-    command=("${timeout_cmd[@]}" swiftc -parse-as-library -module-name Swiftlets
+    command=("${timeout_cmd[@]}" swiftc -parse-as-library -wmo -module-name Swiftlets
              "${options[@]}" "${framework[@]}" "${shared[@]}" "$work/SwiftletsRoutePage.swift" -o "$work/page")
     log DEBUG "Build command: ${command[*]}"
     if "${command[@]}" >"$work/compiler.log" 2>&1; then
