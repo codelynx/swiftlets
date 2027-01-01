@@ -7,7 +7,7 @@ public protocol HTMLComponent {
     associatedtype Body
     
     /// The content of this component
-    var body: Body { get }
+    @HTMLBuilder var body: Body { get }
 }
 
 // MARK: - Protocol for HTML Page Metadata

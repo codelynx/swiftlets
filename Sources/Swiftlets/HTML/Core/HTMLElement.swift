@@ -19,12 +19,7 @@ public protocol HTMLContainer: HTMLElement {
 public protocol HTMLInline: HTMLElement { }
 
 /// Protocol for page-level components
-public protocol Component {
-    associatedtype Body: HTMLElement
-    
-    /// The body content of this component
-    @HTMLBuilder var body: Body { get }
-}
+public protocol Component: HTMLComponent where Body: HTMLElement {}
 
 /// Empty HTML element for conditional rendering
 public struct EmptyHTML: HTMLElement {
