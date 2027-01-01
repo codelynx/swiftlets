@@ -1,12 +1,9 @@
 # Production Deployment Guide
 
-## Overview
+> [!WARNING]
+> Deployment is on hold for v0.3.0. This guide is historical and hasn't been validated with the current release.
 
-This guide documents the current production deployment of Swiftlets on AWS EC2 with custom DNS and systemd service management.
-
-## Live Site
-
-🚀 **Production URL**: http://swiftlet.eastlynx.com:8080/
+This record describes an earlier EC2 setup. Confirm the active service manager on the host before planning a rollout.
 
 ## Infrastructure
 
@@ -86,7 +83,7 @@ sudo docker load < swiftlets-update.tar.gz
 sudo docker restart swiftlets
 ```
 
-## Systemd Service Configuration (Alternative - Not Currently Used)
+## Systemd Service Configuration (Alternative)
 
 ### Service File
 

@@ -292,6 +292,6 @@ This will show:
 
 ## See Also
 
-- [ROUTING.md](ROUTING.md) - User-facing routing documentation
-- [swiftlet-architecture.md](swiftlet-architecture.md) - Overall architecture
-- [SWIFTUI-API-IMPLEMENTATION.md](SWIFTUI-API-IMPLEMENTATION.md) - SwiftUI-style API details
+- [Routing](../../guides/reference/routing.md) - User-facing routing documentation
+- [Architecture](README.md) - Overall architecture
+- [API implementation](../api/swiftui-style-implementation.md) - SwiftUI-style API details

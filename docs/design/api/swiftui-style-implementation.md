@@ -913,6 +913,6 @@ The SwiftUI-style API will continue to evolve with:
 The SwiftUI-style API in Swiftlets brings the best of modern Swift development to web applications. By leveraging property wrappers, protocol-oriented design, and declarative syntax, developers can build robust web applications with less code and more safety.
 
 For more information, see:
-- [API Reference](./SWIFTUI-API-REFERENCE.md)
-- [Architecture Guide](./swiftlet-architecture.md)
-- [HTML DSL Documentation](./html-dsl-implementation-status.md)
+- [API Reference](./swiftui-style-reference.md)
+- [Architecture Guide](../architecture/README.md)
+- [HTML DSL Documentation](../../guides/reference/html-elements.md)

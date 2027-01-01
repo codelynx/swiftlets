@@ -283,6 +283,6 @@ Both APIs can coexist! You can:
 
 ## Getting Help
 
-- See [SWIFTUI-API-IMPLEMENTATION.md](./SWIFTUI-API-IMPLEMENTATION.md) for detailed documentation
-- See [SWIFTUI-API-REFERENCE.md](./SWIFTUI-API-REFERENCE.md) for API reference
-- Check [examples](../sites/test/swiftui-api-example/) for working code
+- See [swiftui-style-implementation.md](./swiftui-style-implementation.md) for detailed documentation
+- See [swiftui-style-reference.md](./swiftui-style-reference.md) for API reference
+- Check [examples](../../../sites/route-guide/src/) for working code

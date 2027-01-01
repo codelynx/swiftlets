@@ -43,4 +43,4 @@ make build
 make serve
 ```
 
-For more details, see the main [Project Structure](PROJECT-STRUCTURE.md) documentation.
+For more details, see the main [Project Structure](project-organization.md) documentation.

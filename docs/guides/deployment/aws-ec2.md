@@ -1,8 +1,9 @@
 # AWS EC2 Deployment Guide for Swiftlets
 
-## Current Production Deployment
+> [!WARNING]
+> Deployment is on hold for v0.3.0. This guide is historical and hasn't been validated with the current release.
 
-🚀 **Live Site**: http://<YOUR-EC2-IP>:8080/
+## Historical EC2 configuration
 
 - **Instance**: t4g.small (ARM64, 2GB RAM)
 - **OS**: Ubuntu 24.04 LTS
@@ -26,7 +27,7 @@ This guide documents deploying Swiftlets to AWS EC2 instances. The deployment us
 
 ### Recommended Instance Types
 
-For production (Currently Used):
+Earlier production configuration
 - **t4g.small** (2 vCPU, 2 GB RAM) - ARM64, excellent price/performance
 - **t4g.medium** (2 vCPU, 4 GB RAM) - ARM64, for higher traffic
 
@@ -36,7 +37,7 @@ For development/testing:
 
 ### Operating System
 
-- **Ubuntu 24.04 LTS** (recommended - currently in production)
+- **Ubuntu 24.04 LTS**
 - **Ubuntu 22.04 LTS** (alternative)
 - Architecture: ARM64 (Graviton) recommended for cost
 
@@ -261,8 +262,7 @@ sudo journalctl -u swiftlets -f      # View logs (live)
 
 ### DNS Configuration
 
-The site is accessible via custom domain:
-- **URL**: http://swiftlet.eastlynx.com:8080/
+The earlier setup used a custom domain:
 - **DNS**: Route 53 A record pointing to EC2 instance
 - **Note**: Port 8080 required in URL
 

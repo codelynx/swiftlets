@@ -106,7 +106,7 @@ Workshops provide:
 
 ## Contributing
 
-See [CONTRIBUTING.md](../../CONTRIBUTING.md) for guidelines on creating new workshops.
+Use the [getting started slides](getting-started/slides.md) as an example. See [Contributing](../../README.md#contributing) for local build and test commands.
 
 ---
 

@@ -322,9 +322,9 @@ Alice smiled. She'd gone from iOS developer to full-stack Swift engineer, and th
 
 *Want to follow Alice's path? Check out:*
 - [Swiftlets Repository](https://github.com/codelynx/swiftlets)
-- [Live Demo](http://swiftlet.eastlynx.com:8080/)
-- [AWS EC2 Deployment Guide](./aws-ec2-deployment.md)
-- [Deployment Overview](./deployment-overview.md)
-- [Docker Deployment](./DOCKER-DEPLOYMENT-SUMMARY.md)
+- [Run the current version locally](../../../README.md#get-started)
+- [AWS EC2 Deployment Guide](../deployment/aws-ec2.md)
+- [Deployment Overview](../deployment/README.md)
+- [Docker Deployment](../deployment/docker.md)
 
 *Remember: Every expert was once a beginner. Your Swift website journey starts with a single file.*

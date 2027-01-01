@@ -1,5 +1,8 @@
 # Swiftlets Deployment Overview
 
+> [!WARNING]
+> Deployment is on hold for v0.3.0. This guide is historical and hasn't been validated with the current release.
+
 This document provides a comprehensive overview of all deployment options for Swiftlets applications.
 
 ## Deployment Methods Comparison
@@ -19,7 +22,7 @@ Uses Docker to create optimized containers for Swiftlets applications.
 1. **Optimized Docker Build** (Recommended)
    - Multi-stage builds for smaller images
    - Swift slim runtime (433MB vs 500MB+)
-   - Production-ready with all dependencies
+   - Includes runtime dependencies
    
 2. **Full Docker Build**
    - Complete Swift development image
@@ -222,8 +225,8 @@ deploy:
 
 ## Support and Resources
 
-- [Docker Deployment Guide](./container-deployment.md)
-- [EC2 Deployment Guide](./aws-ec2-deployment.md)
-- [Docker Deployment Summary](./DOCKER-DEPLOYMENT-SUMMARY.md)
-- [Deploy Directory](../deploy/) - All deployment scripts
+- [Docker Deployment Guide](./docker.md)
+- [EC2 Deployment Guide](./aws-ec2.md)
+- [Docker build files](../../../deploy/docker/)
+- [Deploy Directory](../../../deploy/) - All deployment scripts
 - [GitHub Issues](https://github.com/codelynx/swiftlets/issues) - Community support

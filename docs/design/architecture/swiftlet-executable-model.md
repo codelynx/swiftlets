@@ -600,8 +600,8 @@ ls -lh sites/my-site/bin/
 
 - [Routing System](routing-system.md) - How routes map to executables
 - [Project Organization](project-organization.md) - Directory structure rationale
-- [../tech-notes/build-system-internals.md](../tech-notes/build-system-internals.md) - How compilation works
-- [../tech-notes/performance-characteristics.md](../tech-notes/performance-characteristics.md) - Performance deep dive
+- [How a file becomes a page](../../../README.md#how-a-file-becomes-a-page)
+- [Route limits and cleanup](../proposals/route-limits-and-cleanup.md)
 
 ---
 
