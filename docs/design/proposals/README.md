@@ -1,12 +1,13 @@
 # Feature Proposals
 
-**Last Updated**: 2026-12-31
+**Last Updated**: 2027-01-01
 
 Feature proposals and RFCs (Request for Comments) for future work on Swiftlets. These documents outline potential features, design alternatives, and gather community feedback.
 
 ## Contents
 
-- [From an empty folder to a working Swiftlets site](first-site-and-components.md) — CLI implemented, component design approved
+- [Shared stylesheets for Swiftlets pages](shared-stylesheets.md) — Implemented
+- [From an empty folder to a working Swiftlets site](first-site-and-components.md) — CLI and direct components implemented
 - [Commit review for route limits and child cleanup](route-limits-implementation-review.md) — Awaiting review
 - [Bound route processes, request bodies and output](route-limits-and-cleanup.md) — Revised for implementation
 - [Restrict server file access and prevent route pipe deadlocks](server-paths-and-process-io.md) — Approved

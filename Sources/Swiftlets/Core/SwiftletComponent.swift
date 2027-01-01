@@ -19,12 +19,16 @@ public protocol HTMLHeader {
     
     /// Additional meta tags as key-value pairs
     var meta: [String: String] { get }
+
+    /// Stylesheet URLs in cascade order for the generated document head.
+    var stylesheets: [String] { get }
 }
 
 // MARK: - Default implementation for optional metadata
 
 public extension HTMLHeader {
     var meta: [String: String] { [:] }
+    var stylesheets: [String] { [] }
 }
 
 // MARK: - Combined Protocol for Complete Pages
@@ -51,13 +55,17 @@ public protocol SwiftletBody {
 extension HTMLElement {
     public func buildResponse(with metadata: any HTMLHeader) -> Response {
         let htmlContent = self.render()
+        let metaTags = metadata.meta.map { name, value in
+            #"<meta name="\#(name.escaped())" content="\#(value.escaped())">"#
+        }
+        let links = metadata.stylesheets.map { LinkElement(rel: "stylesheet", href: $0).render() }
         let completeHTML = """
         <!DOCTYPE html>
         <html>
         <head>
             <meta charset="UTF-8">
             <title>\(metadata.title.escapedContent())</title>
-            \(metadata.meta.map { "<meta name=\"\($0.key.escaped())\" content=\"\($0.value.escaped())\">" }.joined(separator: "\n    "))
+            \((metaTags + links).joined(separator: "\n    "))
         </head>
         <body>
             \(htmlContent)

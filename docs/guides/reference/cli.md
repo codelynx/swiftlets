@@ -94,3 +94,21 @@ struct AboutPage: SwiftletMain {
 ```
 
 Run `swiftlets build` from the site directory to rebuild both pages. Each page executable renders its own menu, content and footer in a single process.
+
+### Share stylesheets
+
+Put the CSS file in `web/guide.css`. Pages that conform to this site protocol inherit the stylesheet.
+
+```swift
+import Swiftlets
+
+protocol GuidePage: SwiftletMain {}
+
+extension GuidePage {
+    var stylesheets: [String] { ["/guide.css"] }
+}
+```
+
+Swiftlets writes a link for each URL in the document head, in the order listed. The default list is empty. A page’s own list replaces the shared one. To keep the shared stylesheet and add a page stylesheet, declare `let stylesheets = ["/guide.css", "/about.css"]` on the page.
+
+Like `title` and `meta`, `stylesheets` has no effect on `ResponseBuilder` pages because they supply their own complete HTML.
